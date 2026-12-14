@@ -12,7 +12,7 @@ body{font-family:Inter,Poppins,Arial,sans-serif;color:var(--ink);background:line
 @keyframes zin{from{opacity:0;scale:.9}}
 .sbar{width:160px;height:3px;border-radius:9px;background:#d6e9fa;overflow:hidden;position:relative}
 .sbar:after{content:"";position:absolute;inset:0;background:var(--g);transform-origin:left;animation:ld 1.7s ease-in-out forwards}@keyframes ld{from{transform:scaleX(0)}}
-.pg{animation:pg .6s cubic-bezier(.2,.8,.2,1)}@keyframes pg{from{opacity:0;translate:0 16px}}
+.pg{animation:pg .6s cubic-bezier(.2,.8,.2,1)}@keyframes pg{from{opacity:0}}
 .fi{animation:fi .7s cubic-bezier(.2,.8,.2,1) backwards}@keyframes fi{from{opacity:0;translate:0 14px}}
 aside{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-right:1px solid #e3effb;box-shadow:8px 0 32px -12px rgba(0,80,200,.18);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .nv{display:block;color:#3b7bb0;font-weight:500;font-size:17px;padding:10px 16px;margin:3px 14px;border-radius:12px;transition:.3s}
@@ -35,11 +35,40 @@ input,textarea,select{border:1px solid #cfe3f5;border-radius:10px;padding:6px 10
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--b2);box-shadow:0 0 0 3px rgba(29,161,242,.2)}
 input[type=color],input[type=range]{padding:0;box-shadow:none}
 #toast{position:fixed;bottom:20px;left:50%;translate:-50% 0;background:#0b2a45;color:#fff;padding:9px 20px;border-radius:99px;z-index:200;opacity:0;transition:.4s;pointer-events:none}#toast.on{opacity:1}
-.mcard{display:flex;flex-direction:column;padding:4px 0}
+.mcard{display:grid;grid-template-rows:1fr auto 1fr;box-sizing:border-box;min-height:100vh;min-height:100dvh;margin-top:calc(-3.5rem - .75rem);padding:64px 0}
+.mcard.tall{padding-bottom:190px}.mrow.top{align-self:end}.mrow.bot{align-self:start}
 .mcard .mst{margin-inline:auto}
 .mst{position:relative;width:100%;overflow:hidden}
 .stage.mi{position:absolute!important;aspect-ratio:5/4;background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
 @media(max-width:767px){.dia{width:72px;height:72px}aside{transform:translateX(-100%)}aside.open{transform:none}}
+
+/* ---- UI polish ---- */
+::selection{background:#bfe3ff}
+html{scrollbar-width:thin;scrollbar-color:#a8d6f7 transparent}
+.btn:active{transform:translateY(0) scale(.97)}.btn:focus-visible,.nv:focus-visible{outline:2px solid var(--b2);outline-offset:2px}
+.sep{display:block;height:1px;margin:3px 0;background:linear-gradient(90deg,transparent,#c5e2f8 25%,#c5e2f8 75%,transparent)}
+.nv{font-size:16px}.nv.on{letter-spacing:.01em}
+.sh{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#3b7bb0;padding-bottom:6px;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,#bfe0fb,transparent) 1}
+main{padding-bottom:var(--pb,0px)}
+#foot .fg{position:absolute;left:0;right:0;bottom:0}#foot .ft2{position:absolute;left:0;right:0;bottom:8px;text-align:center;padding:0 12px;font-weight:500}
+@media(max-width:767px){main:not(.edm){padding-bottom:0}main.edm{padding-bottom:calc(var(--pb,0px) + 100px)}}
+.diacol{scrollbar-width:none}.diacol::-webkit-scrollbar{display:none}
+@media(min-width:768px){.diacol{position:sticky;top:24px;align-self:flex-start;flex:none;width:128px;max-height:calc(100vh - 48px);overflow-y:auto;overflow-x:hidden;padding:14px 12px}}
+@media(max-width:767px){.diacol{position:fixed;left:0;right:0;bottom:var(--ib,8px);z-index:26;overflow-x:auto;padding:8px 14px;justify-content:safe center}}
+/* ---- efek teks ---- */
+.tw{position:relative}
+.fx-shine{position:relative}
+.fx-shine::after{content:attr(data-t);position:absolute;inset:0;-webkit-text-stroke:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%) 150% 0/250% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shn calc(3.2s/var(--sp,1)) ease-in-out infinite}
+@keyframes shn{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
+.fx-pulse{animation:glp calc(2.4s/var(--sp,1)) ease-in-out infinite}
+@keyframes glp{0%,100%{filter:drop-shadow(0 0 .06em var(--fc,#1da1f2))}50%{filter:drop-shadow(0 0 .35em var(--fc,#1da1f2)) drop-shadow(0 0 .15em var(--fc,#1da1f2))}}
+.fx-float{animation:flt calc(3.4s/var(--sp,1)) ease-in-out infinite}@keyframes flt{50%{translate:0 -.2em}}
+.fx-rainbow{animation:hue calc(6s/var(--sp,1)) linear infinite}@keyframes hue{to{filter:hue-rotate(360deg)}}
+.fx-flicker{animation:flk calc(3.6s/var(--sp,1)) infinite}@keyframes flk{0%,18%,22%,25%,53%,57%,100%{opacity:1;filter:drop-shadow(0 0 .18em var(--fc,#1da1f2))}20%,24%,55%{opacity:.5;filter:none}}
+.fx-sway{transform-origin:50% 100%;animation:swy calc(4.2s/var(--sp,1)) ease-in-out infinite}@keyframes swy{0%,100%{rotate:-1.5deg}50%{rotate:1.5deg}}
+.fx-flow{background-size:300% 100%!important;animation:flw calc(5s/var(--sp,1)) ease-in-out infinite alternate}@keyframes flw{from{background-position:0 0}to{background-position:100% 0}}
+.spk{position:absolute;pointer-events:none;line-height:1;font-style:normal;color:var(--fc,#ffc933);text-shadow:0 0 .5em var(--fc,#ffc933);opacity:0;animation:tws calc(var(--d,2s)/var(--sp,1)) ease-in-out infinite}
+@keyframes tws{0%,100%{opacity:0;scale:.2;rotate:0deg}50%{opacity:1;scale:1;rotate:45deg}}
 </style></head><body>
 <div id="splash"></div>
 <div id="app"></div><div id="panel" class="hidden"></div><div id="modal"></div><div id="toast"></div>
