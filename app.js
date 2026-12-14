@@ -47,7 +47,7 @@ const stageD=els=>`<div class="stage ${S.edit?'ed':''}">${els.map((e,i)=>elHTML(
 function stage(els){
   if(S.edit||!isMob())return stageD(els);
   const im=els.filter(e=>e.type==='image'),vis=els.filter(e=>e.type==='image'||(e.type==='shape'&&e.h>=2)),tx=els.filter(e=>e.type==='text').sort((a,b)=>a.y-b.y||a.x-b.x);
-  const ft=e=>`<div class="fi" style="${tcss(e,`clamp(${e.size<1.3?10:14}px,${(e.size*2.3).toFixed(1)}vw,44px)`)};${e.align==='left'?'text-align:center;':''}${fx(e)}opacity:${e.opacity??1}">${esc(e.text)}</div>`;
+  const ft=e=>`<div class="fi ft" style="${tcss(e,`clamp(${e.size<1.3?10:14}px,${(e.size*2.3).toFixed(1)}vw,44px)`)};${e.align==='left'?'text-align:center;':''}${fx(e)}opacity:${e.opacity??1}">${esc(e.text)}</div>`;
   let st='',top=[],bot=tx;
   if(im.length){
     const x0=Math.max(0,Math.min(...im.map(e=>e.x))-3),x1=Math.min(100,Math.max(...im.map(e=>e.x+e.w))+3),k=Math.min(3,Math.max(1,100/(x1-x0))),ty=Math.min(60,Math.max(0,Math.min(...im.map(e=>e.y))-2));
@@ -95,7 +95,7 @@ function render(anim=true){
     bar=S.edit?`<div class="fixed top-3 right-3 z-50 flex flex-wrap gap-2 justify-end bg-white/80 backdrop-blur p-2 rounded-2xl shadow-lg border border-sky-100 max-w-[calc(100vw-1.5rem)]">${S.els?'<button class="btn g" data-act="addText">+ Teks</button><button class="btn g" data-act="addImg">+ Gambar</button><button class="btn g" data-act="addShape">+ Garis</button><button class="btn g" data-act="addGrad">+ Gradasi</button>':''}${addI}${S.item?'<button class="btn g" data-act="icon">Ganti Icon</button><button class="btn g" data-act="mv" data-dir="-1">↑</button><button class="btn g" data-act="mv" data-dir="1">↓</button><button class="btn g" data-act="delItem">Hapus Item</button>':''}<button class="btn" data-act="save">Simpan</button><button class="btn" data-act="done">Selesai</button></div>`
     :`<div class="fixed bottom-5 right-5 z-40 flex gap-2">${addI}${S.els?'<button class="btn" data-act="edit">✎ Edit Halaman</button>':''}</div>`;
   }
-  $('#app').innerHTML=side(r)+`<main class="md:ml-[295px] pt-14 md:pt-0 min-h-screen ${anim?'pg':''}">${v}</main>`+bar;panel();
+  $('#app').innerHTML=side(r)+`<main class="md:ml-[295px] pt-14 md:pt-0 min-h-screen ${anim?'pg':''}">${v}</main>`+bar;panel();requestAnimationFrame(fitMobile);
 }
 const selEl=()=>S.edit&&S.els?.find(x=>x.id===S.sel);
 function refresh(){const st=$('.stage');if(st)st.innerHTML=S.els.map(e=>elHTML(e)).join('');panel()}
@@ -192,7 +192,15 @@ document.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.pt)S.site.projects.find(p=>p.id===t.dataset.pt).title=t.value});
 const rk=()=>{const r=route();return r.page==='p'&&r.sec!=='gallery'?r.pid+'/'+(r.sec||'characters'):r.page};let prev=rk();
 matchMedia('(max-width:767px)').addEventListener('change',()=>{if(S.site)render(false)});
-addEventListener('hashchange',()=>{const k=rk();if(k!==prev)S.edit=false;prev=k;S.sel=null;render();scrollTo(0,0)});
+let tm;
+addEventListener('hashchange',()=>{
+  const k=rk(),same=k===prev&&route().page==='p';
+  if(k!==prev)S.edit=false;prev=k;S.sel=null;clearTimeout(tm);
+  if(same){$('main')?.classList.add('leaving');tm=setTimeout(()=>render(false),170)}
+  else{render();scrollTo(0,0)}
+});
+function fitMobile(){document.querySelectorAll('.mst').forEach(m=>{m.style.height='';const t=m.getBoundingClientRect().top;let b=m.clientHeight;m.querySelectorAll('.el img').forEach(i=>{b=Math.max(b,i.getBoundingClientRect().bottom-t)});if(b>m.clientHeight+1)m.style.height=Math.ceil(b)+'px'})}
+document.addEventListener('load',e=>{if(e.target.tagName==='IMG'&&e.target.closest('.mst'))fitMobile()},true);
 (async()=>{
   const t0=Date.now();S.site=await load();if(S.token&&!admin())S.token='';
   const sp=S.site.splash;$('#splash').innerHTML=`${sp.logo?`<img src="${esc(sp.logo)}" class="h-40 object-contain">`:''}<b class="gt" style="font-family:Poppins,sans-serif;font-weight:600;font-size:24px;text-align:center">${esc(sp.text)}</b><div class="sbar"></div>`;
