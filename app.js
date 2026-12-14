@@ -116,7 +116,7 @@ function spk(e){if(!e.spk)return'';let a=0;for(const c of e.id)a=(a*31+c.charCod
 const RX='\\{\\{(\\d*\\.?\\d+)\\|((?:(?!\\{\\{)[\\s\\S])*?)\\}\\}';
 const rich=t=>{let s=esc(t),i=0;while(i++<8&&new RegExp(RX).test(s))s=s.replace(new RegExp(RX,'g'),'<span style="font-size:$1em">$2</span>');return s};
 const plain=t=>{let s=String(t??''),i=0;while(i++<8&&new RegExp(RX).test(s))s=s.replace(new RegExp(RX,'g'),'$2');return s};
-const tHTML=(e,fs,al='',flow=false)=>`<div class="tw" style="--fc:${e.fxc||'#ffc933'};--sp:${e.fxs||1}${!flow&&e.th?`;height:${e.th}cqw;display:flex;flex-direction:column;justify-content:${{t:'flex-start',c:'center',b:'flex-end'}[e.va||'t']}`:''}"><div class="tx ${e.tfx?'fx-'+e.tfx:''}" data-t="${esc(plain(e.text))}" style="${tcss(e,fs)}${al}">${rich(e.text)}</div>${spk(e)}</div>`;
+const tHTML=(e,fs,al='',flow=false)=>`<div class="tw" style="--fc:${e.fxc||'#ffc933'};--sp:${e.fxs||1}${!flow&&e.th?`;height:${e.th}cqw;display:flex;flex-direction:column;justify-content:${{t:'flex-start',c:'center',b:'flex-end'}[e.va||'t']}`:''}"><div class="tx ${e.tfx?'fx-'+e.tfx:''}" data-t="${esc(plain(e.text))}" style="${tcss(e,fs)};${al}">${rich(e.text)}</div>${spk(e)}</div>`;
 const ytId=u=>{u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(u)?u:null};
 function vidInner(e){const ar=e.ar||'16/9',r=`border-radius:${e.r||0}cqw;`;
   if(S.edit)return`<div style="aspect-ratio:${ar};${r}overflow:hidden;position:relative;background:#0b2a45"><img src="https://i.ytimg.com/vi/${esc(e.vid)}/hqdefault.jpg" draggable="false" class="w-full h-full object-cover pointer-events-none"><div style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"><span style="width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;color:#fff;font-size:20px">▶</span></div></div>`;
@@ -137,15 +137,21 @@ function stage(els,home){
   if(S.edit||!isMob())return stageD(els);
   const im=els.filter(e=>e.type==='image'),vis=els.filter(e=>e.type==='image'||(e.type==='shape'&&e.h>=2)),tx=els.filter(e=>e.type==='text').sort((a,b)=>a.y-b.y||a.x-b.x);
   const ft=e=>`<div class="fi ft" style="${fx(e)}opacity:${e.opacity??1}">${tHTML(e,`clamp(${e.size<1.3?10:14}px,${(e.size*2.3).toFixed(1)}vw,44px)`,e.align==='left'?'text-align:center;':'',true)}</div>`;
-  let st='',top=[],bot=tx;
+  const mst=(L,late)=>{const I=L.filter(e=>e.type==='image');if(!I.length)return'';
+    const x0=Math.max(0,Math.min(...I.map(e=>e.x))-3),x1=Math.min(100,Math.max(...I.map(e=>e.x+e.w))+3),k=Math.min(3,Math.max(1,100/(x1-x0)));
+    if(late){const my=Math.min(...L.map(e=>e.y))-1;
+      return`<div class="mst" style="aspect-ratio:${125/(k*100)}"><div class="stage mi" style="left:${-x0*k}%;top:0;width:${k*100}%">${L.map((e,i)=>elHTML({...e,y:e.y-my},i)).join('')}</div></div>`}
+    const ty=Math.min(60,Math.max(0,Math.min(...I.map(e=>e.y))-2));
+    return`<div class="mst" style="aspect-ratio:${125/(k*(100-ty))}"><div class="stage mi" style="left:${-x0*k}%;top:${-ty/(100-ty)*100}%;width:${k*100}%">${L.map((e,i)=>elHTML(e,i)).join('')}</div></div>`};
+  let top=[],bot=tx,st='',st2='';
   if(im.length){
-    const x0=Math.max(0,Math.min(...im.map(e=>e.x))-3),x1=Math.min(100,Math.max(...im.map(e=>e.x+e.w))+3),k=Math.min(3,Math.max(1,100/(x1-x0))),ty=Math.min(60,Math.max(0,Math.min(...im.map(e=>e.y))-2));
-    st=`<div class="mst" style="aspect-ratio:${125/(k*(100-ty))}"><div class="stage mi" style="left:${-x0*k}%;top:${-ty/(100-ty)*100}%;width:${k*100}%">${vis.map((e,i)=>elHTML(e,i)).join('')}</div></div>`;
+    const ys=tx.filter(e=>e.size<5&&e.role!=='title').map(e=>e.y),by=ys.length?Math.min(...ys):Infinity;
+    let late=vis.filter(e=>e.y>=by);if(!late.some(e=>e.type==='image')||late.filter(e=>e.type==='image').length===im.length)late=[];
+    st=mst(vis.filter(e=>!late.includes(e)),false);st2=late.length?mst(late,true):'';
     top=tx.filter(e=>e.size>=5);bot=tx.filter(e=>e.size<5);
   }
   const vd=els.filter(e=>e.type==='video').sort((a,b)=>a.y-b.y).map(vhtml).join('');
-  if(!st)return`<div class="mcard"><div class="space-y-3">${vd}${bot.map(ft).join('')}</div></div>`;
-  return`<div class="mcard">${top.length?`<div class="space-y-2">${top.map(ft).join('')}</div>`:''}<div>${st}</div>${vd||bot.length?`<div class="space-y-3">${vd}${bot.map(ft).join('')}</div>`:''}</div>`;
+  return`<div class="mcard">${top.length?`<div class="space-y-2">${top.map(ft).join('')}</div>`:''}${st?`<div>${st}</div>`:''}${vd||bot.length?`<div class="space-y-3">${vd}${bot.map(ft).join('')}</div>`:''}${st2?`<div>${st2}</div>`:''}</div>`;
 }
 function side(r){
   const a=(h,t,l,on,i)=>`<a href="${h}" class="nv l${l} ${on?'on':''}" style="--i:${i}">${t}</a>`,L=[],sec=r.sec||'characters';
