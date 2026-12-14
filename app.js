@@ -18,18 +18,22 @@ const admin=()=>{const e=+S.token.split('.')[0];return !!S.token&&e>Date.now()};
 const T=o=>({id:uid(),type:'text',x:0,y:0,w:40,size:2,color:'#1da1f2',color2:'#ffffff',grad:false,font:'Arial',rotate:0,align:'left',opacity:1,z:2,text:'',...o});
 const tpl=(title,n,cn)=>[T({x:10,y:1,w:80,size:6.5,align:'center',role:'title',text:title}),T({x:43,y:44,w:45,size:4.4,rotate:-10,role:'name',text:n}),T({x:56,y:56,w:35,size:3,rotate:-10,role:'cn',text:'CN : '+cn}),
 {id:uid(),type:'shape',x:41,y:60,w:56,h:.35,color:'#1da1f2',color2:'#ffffff',grad:true,rotate:-10,opacity:1,z:1},T({x:44,y:70,w:34,size:1.7,align:'justify',role:'desc',text:'Deskripsi bisa diedit oleh admin dengan alignment justified rata kiri-kanan.'})];
+const introTpl=title=>[T({x:10,y:6,w:80,size:6.5,align:'center',role:'title',font:'Poppins',bold:true,text:title}),
+{id:uid(),type:'shape',x:30,y:20,w:40,h:.35,color:'#1da1f2',color2:'#ffffff',grad:true,rotate:0,opacity:1,z:1},
+T({x:20,y:24,w:60,size:3,align:'center',font:'Poppins',text:'Introduction'}),
+T({x:12,y:36,w:76,size:1.9,align:'justify',text:'Tulis pengenalan project di sini: latar belakang, konsep, tema, dan cerita di balik project ini. Admin bisa mengubah teks, gambar, video, warna, dan posisi apa pun lewat tombol Edit Halaman.'})];
 const fixEl=e=>{e.w=Math.max(2,Math.min(+e.w||40,100));e.x=Math.max(0,Math.min(+e.x||0,100-e.w));e.y=Math.max(0,+e.y||0);return e};
 function legacyRoles(i){const E=i.elements;if(E.length>=6&&!E.some(e=>e.role)&&E[0].type==='text'&&E[1].type==='text'&&E[2].type==='text'&&E[3].type==='shape')['title','name','cn',0,'desc','foot'].forEach((r,k)=>{if(r&&E[k]?.type==='text')E[k].role=r})}
 const cloneEls=(src,p)=>src.map(e=>{const n=JSON.parse(JSON.stringify(e));n.id=uid();if(n.type==='text'){if(n.role==='name')n.text='Nama';else if(n.role==='cn'){const m=(n.text||'').match(/^[^:]*:\s*/);n.text=(m?m[0]:'')+'Cosplayer'}else if(n.role==='title')n.text=p.title}return n});
-function norm(s){(s.home.elements||[]).forEach(fixEl);s.projects.forEach(p=>{p.gallery??=[];['characters','crew'].forEach(k=>(p[k]??=[]).forEach(i=>{if(!i.elements){i.elements=tpl(p.title,i.n||'Nama',i.cn||'-');delete i.n;delete i.cn}legacyRoles(i);i.elements=i.elements.filter(e=>!(e.role==='foot'&&e.text===FOOT_OLD));i.elements.forEach(fixEl)}))});s.footer={...FOOT0,...(s.footer||{})};normMenu(s);return s}
+function norm(s){(s.home.elements||[]).forEach(fixEl);s.projects.forEach(p=>{p.gallery??=[];p.intro??={elements:introTpl(p.title)};(p.intro.elements??=[]).forEach(fixEl);['characters','crew'].forEach(k=>(p[k]??=[]).forEach(i=>{if(!i.elements){i.elements=tpl(p.title,i.n||'Nama',i.cn||'-');delete i.n;delete i.cn}legacyRoles(i);i.elements=i.elements.filter(e=>!(e.role==='foot'&&e.text===FOOT_OLD));i.elements.forEach(fixEl)}))});s.footer={...FOOT0,...(s.footer||{})};normMenu(s);return s}
 function normMenu(s){
   const M=(s.menu||[]).filter(m=>m&&m.k&&(!m.k.startsWith('p:')||s.projects.some(p=>'p:'+p.id===m.k))),has=k=>M.some(m=>m.k===k);
   if(!has('home'))M.unshift({k:'home',t:'Homepage'});
   if(!has('projects'))M.splice(1,0,{k:'projects',t:'Projects'});
   s.projects.forEach(p=>{if(!has('p:'+p.id)){let at=M.map(m=>m.k.startsWith('p:')).lastIndexOf(true);if(at<0)at=M.findIndex(m=>m.k==='projects');M.splice(at+1,0,{k:'p:'+p.id,t:p.title})}});
   if(!has('setup'))M.push({k:'setup',t:'Page Setup'});
-  s.menu=M;const D={characters:'Characters',crew:'Crew',gallery:'Gallery'};
-  s.secs=(s.secs||[]).filter(x=>D[x.k]);Object.keys(D).forEach(k=>{if(!s.secs.some(x=>x.k===k))s.secs.push({k,t:D[k]})});
+  s.menu=M;const D={intro:'Introduction',characters:'Characters',crew:'Crew',gallery:'Gallery'};
+  s.secs=(s.secs||[]).filter(x=>D[x.k]);Object.keys(D).forEach(k=>{if(!s.secs.some(x=>x.k===k))k==='intro'?s.secs.unshift({k,t:D[k]}):s.secs.push({k,t:D[k]})});
 }
 async function load(){
   try{const j=await(await fetch('/api/data')).json();S.persist=j.persist;if(j.data)return norm(j.data);
@@ -154,20 +158,21 @@ function stage(els,home){
   return`<div class="mcard">${top.length?`<div class="space-y-2">${top.map(ft).join('')}</div>`:''}${st?`<div>${st}</div>`:''}${vd||bot.length?`<div class="space-y-3">${vd}${bot.map(ft).join('')}</div>`:''}${st2?`<div>${st2}</div>`:''}</div>`;
 }
 function side(r){
-  const a=(h,t,l,on,i)=>`<a href="${h}" class="nv l${l} ${on?'on':''}" style="--i:${i}">${t}</a>`,L=[],sec=r.sec||'characters';
+  const a=(h,t,l,on,i)=>`<a href="${h}" class="nv l${l} ${on?'on':''}" style="--i:${i}">${t}</a>`,L=[],sec=r.sec||'intro';
   S.site.menu.forEach(m=>{const i=L.length;
     if(m.k==='home')L.push(a('#/home',esc(m.t),0,r.page==='home',i));
     else if(m.k==='projects')L.push(a('#/projects',esc(m.t),0,r.page==='projects',i));
     else if(m.k==='setup'){if(admin())L.push(a('#/setup',esc(m.t),0,r.page==='setup',i))}
-    else{const p=S.site.projects.find(x=>'p:'+x.id===m.k);if(!p)return;const on=r.page==='p'&&r.pid===p.id;L.push(a(`#/p/${p.id}/characters`,esc(m.t),1,on,i));
+    else{const p=S.site.projects.find(x=>'p:'+x.id===m.k);if(!p)return;const on=r.page==='p'&&r.pid===p.id;L.push(a(`#/p/${p.id}/intro`,esc(m.t),1,on,i));
       if(on)S.site.secs.forEach(s=>L.push(a(`#/p/${p.id}/${s.k}`,esc(s.t),2,sec===s.k,L.length)))}});
   const lt=S.site.logoText??(S.site.logo?'':S.site.name);
   const logo=`<div class="flex items-center gap-3 pl-5 pr-3 h-24 flex-none">${S.site.logo?`<img src="${esc(S.site.logo)}" class="h-12 max-w-[120px] object-contain">`:''}<b class="logoTxt gt min-w-0" style="font-family:Poppins,sans-serif;font-size:${S.site.logoTs||16}px;font-weight:600;line-height:1.2;white-space:pre-line">${esc(lt)}</b><button class="sbc" data-act="sb" title="Sembunyikan sidebar">‹</button></div>`;
   return`${logo}<nav class="mt-2 flex-1 overflow-auto py-1">${L.join('<i class="sep"></i>')}</nav><div class="pb-6 text-center flex-none"><a href="#" data-act="${admin()?'logout':'login'}" class="btn" style="display:inline-block;padding:10px 32px">${admin()?'Logout':'Login'}</a></div>`;
 }
-function projectsV(){return`<div class="p-5 md:p-12"><h1 class="gt text-4xl md:text-5xl font-semibold text-center mb-10">Projects</h1><div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">${S.site.projects.map((p,i)=>`<a href="#/p/${p.id}/characters" class="fi group block rounded-3xl overflow-hidden bg-white border border-sky-100 shadow-lg shadow-sky-100 hover:shadow-2xl hover:shadow-sky-200 hover:-translate-y-2 transition duration-500" style="animation-delay:${i*100}ms"><div class="aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#0050c8] to-[#1da1f2]">${p.cover?`<img src="${esc(p.cover)}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">`:''}</div><div class="p-4 text-lg font-semibold flex items-center justify-between">${esc(p.title)}<span class="text-sky-400 transition group-hover:translate-x-1">→</span></div></a>`).join('')||'<p class="text-center">Belum ada project.</p>'}</div></div>`}
+function projectsV(){return`<div class="p-5 md:p-12"><h1 class="gt text-4xl md:text-5xl font-semibold text-center mb-10">Projects</h1><div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">${S.site.projects.map((p,i)=>`<a href="#/p/${p.id}/intro" class="fi group block rounded-3xl overflow-hidden bg-white border border-sky-100 shadow-lg shadow-sky-100 hover:shadow-2xl hover:shadow-sky-200 hover:-translate-y-2 transition duration-500" style="animation-delay:${i*100}ms"><div class="aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#0050c8] to-[#1da1f2]">${p.cover?`<img src="${esc(p.cover)}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">`:''}</div><div class="p-4 text-lg font-semibold flex items-center justify-between">${esc(p.title)}<span class="text-sky-400 transition group-hover:translate-x-1">→</span></div></a>`).join('')||'<p class="text-center">Belum ada project.</p>'}</div></div>`}
 function projectV(r){
-  const p=S.site.projects.find(x=>x.id===r.pid),sec=r.sec||'characters';
+  const p=S.site.projects.find(x=>x.id===r.pid),sec=r.sec||'intro';
+  if(sec==='intro'){S.item=p.intro;S.els=p.intro.elements;S.items=null;return`<div class="pv0">${stage(S.els)}</div>`}
   if(sec==='gallery')return`<div class="p-6 md:p-10"><h2 class="gt text-center text-4xl md:text-5xl font-semibold mb-8">${esc(p.title)}</h2>${admin()?`<div class="mb-4 flex gap-2"><button class="btn" data-act="addPhotos" data-pid="${p.id}">+ Tambah Foto</button></div>`:''}<div class="columns-2 md:columns-3 gap-4">${p.gallery.map((u,i)=>`<div class="relative mb-4 break-inside-avoid fi" style="animation-delay:${i*60}ms"><img src="${esc(u)}" data-lb="${esc(u)}" class="w-full rounded-2xl shadow-md cursor-zoom-in transition duration-500 hover:scale-[1.02] hover:shadow-xl">${admin()?`<button class="btn absolute top-2 right-2" data-act="delPhoto" data-pid="${p.id}" data-i="${i}">×</button>`:''}</div>`).join('')}</div>${p.gallery.length?'':'<p class="text-center">Belum ada foto.</p>'}</div>`;
   const items=p[sec],cur=items.find(i=>i.id===r.iid)||items[0];S.item=cur;S.els=cur?.elements||null;S.items=items;
   const dias=items.map(i=>`<a href="#/p/${p.id}/${sec}/${i.id}" class="dia ${i===cur?'on':''} ${admin()?'adm':''}" draggable="false" ${admin()?'title="Tarik untuk mengubah urutan"':''}><div class="o"></div><img class="i" draggable="false" src="${esc(i.icon||PH)}"></div></a>`.replace('</div></a>','</a>')).join('');
@@ -203,10 +208,10 @@ function render(anim=true){
   else{S.els=S.site.home.elements;v=`<div class="pv0">${stage(S.els,1)}</div>`}
   let bar='';
   if(admin()&&(S.els||S.items)){
-    const sec=r.sec||'characters',lbl=sec==='crew'?'Crew':'Karakter',
+    const sec=r.sec||'intro',lbl=sec==='crew'?'Crew':'Karakter',
     addI=S.items?`<button class="btn g" data-act="addItem" data-pid="${r.pid}" data-sec="${sec}">＋ ${lbl}</button>`:'';
     const T=(act,l,t,x='')=>`<button type="button" class="tb" data-act="${act}" title="${t}" ${x}>${l}</button>`,sp='<i class="tsep"></i>';
-    bar=S.edit?`<div id="ebar"><button type="button" id="undoBtn" class="tb" data-act="undo" title="Undo (Ctrl+Z)" disabled>↶ Undo</button><button type="button" id="redoBtn" class="tb" data-act="redo" title="Redo (Ctrl+Shift+Z)" disabled>↷</button>${S.els?sp+T('addText','<b>T</b> Teks','Tambah teks')+T('addImg','🖼 Gambar','Tambah gambar')+T('addShape','— Garis','Tambah garis')+T('addGrad','▭ Gradasi','Tambah bentuk gradasi')+T('addVideo','▶ Video','Tambah video YouTube')+sp+T('paste','📋 Tempel','Tempel (Ctrl+V)')+T('copyall','⧉ Semua','Salin semua objek di halaman ini'):''}${S.items?sp+T('addItem','＋ '+lbl,'Tambah '+lbl,`data-pid="${r.pid}" data-sec="${sec}"`):''}${S.item?T('icon','Icon','Ganti icon')+T('mv','↑','Naikkan urutan','data-dir="-1"')+T('mv','↓','Turunkan urutan','data-dir="1"')+T('delItem','Hapus item','Hapus item ini'):''}${sp}${T('bg','🎨 Background','Background halaman','data-t="page"')}<button type="button" class="btn" data-act="save" style="padding:5px 16px">Simpan</button><button type="button" class="btn" data-act="done" style="padding:5px 16px">Selesai</button></div>`
+    bar=S.edit?`<div id="ebar"><button type="button" id="undoBtn" class="tb" data-act="undo" title="Undo (Ctrl+Z)" disabled>↶ Undo</button><button type="button" id="redoBtn" class="tb" data-act="redo" title="Redo (Ctrl+Shift+Z)" disabled>↷</button>${S.els?sp+T('addText','<b>T</b> Teks','Tambah teks')+T('addImg','🖼 Gambar','Tambah gambar')+T('addShape','— Garis','Tambah garis')+T('addGrad','▭ Gradasi','Tambah bentuk gradasi')+T('addVideo','▶ Video','Tambah video YouTube')+sp+T('paste','📋 Tempel','Tempel (Ctrl+V)')+T('copyall','⧉ Semua','Salin semua objek di halaman ini'):''}${S.items?sp+T('addItem','＋ '+lbl,'Tambah '+lbl,`data-pid="${r.pid}" data-sec="${sec}"`):''}${S.item&&S.items?T('icon','Icon','Ganti icon')+T('mv','↑','Naikkan urutan','data-dir="-1"')+T('mv','↓','Turunkan urutan','data-dir="1"')+T('delItem','Hapus item','Hapus item ini'):''}${sp}${T('bg','🎨 Background','Background halaman','data-t="page"')}<button type="button" class="btn" data-act="save" style="padding:5px 16px">Simpan</button><button type="button" class="btn" data-act="done" style="padding:5px 16px">Selesai</button></div>`
     :`<div class="fixed bottom-5 right-5 z-40 flex gap-2">${addI}<button class="btn g" data-act="bg" data-t="page">🎨 Background</button>${S.els?'<button class="btn" data-act="edit">✎ Edit Halaman</button>':''}</div>`;
   }
   if(S.els!==H.els){H.els=S.els;H.l=S.els?[JSON.stringify(S.els)]:[];H.i=0;H.k=''}
@@ -366,7 +371,7 @@ async function act(a,d){
   if(a==='bgclose'){S.bgT=null;return panel()}
   if(a==='bgpre'){bgHold().bg={...BG0,...BGP[+d.i][1]};applyBg();return panel()}
   if(a==='bgreset'){delete bgHold().bg;applyBg();return panel()}
-  if(a==='bgall'){S.site.bg={...bgEff()};delete S.site.home.bg;S.site.projects.forEach(p=>['characters','crew'].forEach(k=>p[k].forEach(i=>delete i.bg)));S.bgT='site';applyBg();toast('Diterapkan ke semua halaman');return panel()}
+  if(a==='bgall'){S.site.bg={...bgEff()};delete S.site.home.bg;S.site.projects.forEach(p=>{['characters','crew'].forEach(k=>p[k].forEach(i=>delete i.bg));delete p.intro?.bg});S.bgT='site';applyBg();toast('Diterapkan ke semua halaman');return panel()}
   if(a==='alv'&&e){const nd=document.querySelector(`[data-id="${e.id}"]`),st=nd?.closest('.stage');if(!st)return;const W=st.getBoundingClientRect().width,h=nd.offsetHeight/W*100;
     e.y=Math.max(0,+(d.v==='t'?0:d.v==='b'?(125-h)/1.25:(125-h)/2.5).toFixed(2));return refresh()}
   if(a==='fadeimg'&&e){Object.assign(e,{fT:20,fB:20,fL:20,fR:20});return refresh()}
@@ -408,7 +413,7 @@ async function act(a,d){
   if(a==='delPhoto'){pr.gallery.splice(+d.i,1);render(false);return save()}
   if(a==='upLogo'||a==='upSplash'){const[f]=await pick();if(!f)return;const u=await upload(f,800);if(u){a==='upLogo'?S.site.logo=u:S.site.splash.logo=u;render(false);save()}return}
   if(a==='cover'){const[f]=await pick();if(!f)return;const u=await upload(f,1200);if(u){pr.cover=u;save()}return}
-  if(a==='addProject'){P.push({id:uid(),title:'Project Baru',cover:'',gallery:[],characters:[],crew:[]});normMenu(S.site);render(false);return save()}
+  if(a==='addProject'){P.push({id:uid(),title:'Project Baru',cover:'',gallery:[],intro:{elements:introTpl('Project Baru')},characters:[],crew:[]});normMenu(S.site);render(false);return save()}
   if(a==='delProject'){if(confirm('Hapus project beserta isinya?')){P.splice(P.indexOf(pr),1);normMenu(S.site);render(false);save()}}
 }
 document.addEventListener('click',ev=>{
@@ -420,7 +425,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.set){const k=t.dataset.set.split('.'),v=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;k.length>1?S.site[k[0]][k[1]]=v:S.site[k[0]]=v;applyFoot();syncSide()}
   if(t.dataset.mn){const[l,i]=t.dataset.mn.split('.');S.site[l][+i].t=t.value;$('#aside').innerHTML=side(route());renderMini()}
   if(t.dataset.pt){const p=S.site.projects.find(p=>p.id===t.dataset.pt),m=S.site.menu.find(x=>x.k==='p:'+p.id);if(m&&m.t===p.title)m.t=t.value;p.title=t.value;$('#aside').innerHTML=side(route())}});
-const rk=()=>{const r=route();return r.page==='p'&&r.sec!=='gallery'?r.pid+'/'+(r.sec||'characters'):r.page};let prev=rk();
+const rk=()=>{const r=route();return r.page==='p'&&r.sec!=='gallery'?r.pid+'/'+(r.sec||'intro'):r.page};let prev=rk();
 document.body.classList.toggle('sbOff',isMob()||localStorage.getItem('fgo-sb')==='1');
 matchMedia('(max-width:767px)').addEventListener('change',()=>{document.body.classList.toggle('sbOff',isMob()||localStorage.getItem('fgo-sb')==='1');if(S.site)render(false)});
 let noClick=false;
