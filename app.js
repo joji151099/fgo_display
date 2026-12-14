@@ -11,7 +11,16 @@ const tpl=(title,n,cn)=>[T({x:10,y:1,w:80,size:6.5,align:'center',role:'title',t
 const fixEl=e=>{e.w=Math.max(2,Math.min(+e.w||40,100));e.x=Math.max(0,Math.min(+e.x||0,100-e.w));e.y=Math.max(0,+e.y||0);return e};
 function legacyRoles(i){const E=i.elements;if(E.length>=6&&!E.some(e=>e.role)&&E[0].type==='text'&&E[1].type==='text'&&E[2].type==='text'&&E[3].type==='shape')['title','name','cn',0,'desc','foot'].forEach((r,k)=>{if(r&&E[k]?.type==='text')E[k].role=r})}
 const cloneEls=(src,p)=>src.map(e=>{const n=JSON.parse(JSON.stringify(e));n.id=uid();if(n.type==='text'){if(n.role==='name')n.text='Nama';else if(n.role==='cn'){const m=(n.text||'').match(/^[^:]*:\s*/);n.text=(m?m[0]:'')+'Cosplayer'}else if(n.role==='title')n.text=p.title}return n});
-function norm(s){(s.home.elements||[]).forEach(fixEl);s.projects.forEach(p=>{p.gallery??=[];['characters','crew'].forEach(k=>(p[k]??=[]).forEach(i=>{if(!i.elements){i.elements=tpl(p.title,i.n||'Nama',i.cn||'-');delete i.n;delete i.cn}legacyRoles(i);i.elements=i.elements.filter(e=>!(e.role==='foot'&&e.text===FOOT_OLD));i.elements.forEach(fixEl)}))});s.footer={...FOOT0,...(s.footer||{})};return s}
+function norm(s){(s.home.elements||[]).forEach(fixEl);s.projects.forEach(p=>{p.gallery??=[];['characters','crew'].forEach(k=>(p[k]??=[]).forEach(i=>{if(!i.elements){i.elements=tpl(p.title,i.n||'Nama',i.cn||'-');delete i.n;delete i.cn}legacyRoles(i);i.elements=i.elements.filter(e=>!(e.role==='foot'&&e.text===FOOT_OLD));i.elements.forEach(fixEl)}))});s.footer={...FOOT0,...(s.footer||{})};normMenu(s);return s}
+function normMenu(s){
+  const M=(s.menu||[]).filter(m=>m&&m.k&&(!m.k.startsWith('p:')||s.projects.some(p=>'p:'+p.id===m.k))),has=k=>M.some(m=>m.k===k);
+  if(!has('home'))M.unshift({k:'home',t:'Homepage'});
+  if(!has('projects'))M.splice(1,0,{k:'projects',t:'Projects'});
+  s.projects.forEach(p=>{if(!has('p:'+p.id)){let at=M.map(m=>m.k.startsWith('p:')).lastIndexOf(true);if(at<0)at=M.findIndex(m=>m.k==='projects');M.splice(at+1,0,{k:'p:'+p.id,t:p.title})}});
+  if(!has('setup'))M.push({k:'setup',t:'Page Setup'});
+  s.menu=M;const D={characters:'Characters',crew:'Crew',gallery:'Gallery'};
+  s.secs=(s.secs||[]).filter(x=>D[x.k]);Object.keys(D).forEach(k=>{if(!s.secs.some(x=>x.k===k))s.secs.push({k,t:D[k]})});
+}
 async function load(){
   try{const j=await(await fetch('/api/data')).json();S.persist=j.persist;if(j.data)return norm(j.data);
     if(!j.persist){const l=localStorage.getItem('fgo-local');if(l)return norm(JSON.parse(l))}}catch{}
@@ -47,10 +56,10 @@ function elHTML(e,i=-1){
   else inner=`<div style="height:${e.h}cqw;border-radius:${e.r||0}cqw;background:${e.grad?G(e):e.color}"></div>`;
   return`<div class="el ${S.edit?'ed':''} ${sel?'sel':''} ${i>=0?'fi':''}" data-id="${e.id}" style="left:${e.x}%;top:${(e.y*1.25).toFixed(3)}cqw;width:${e.w}%;z-index:${e.z||1};opacity:${e.opacity??1};transform:rotate(${e.rotate||0}deg)${e.fx||e.fy?` scale(${e.fx?-1:1},${e.fy?-1:1})`:''};${e.type==='shape'&&!e.fx&&!e.fy?'transform-origin:0 50%;':''}${fx(e)}${i>=0?`animation-delay:${i*90}ms`:''}">${inner}${sel?'<i class="rh"></i>':''}</div>`;
 }
-const BG0={mode:'gradient',c1:'#f4f9ff',c2:'#ffffff',c3:'#eaf4ff',g3:true,gt:'linear',ang:135,pat:'none',pc:'#1da1f2',pa:.15,ps:28};
+const BG0={mode:'gradient',c1:'#f4f9ff',c2:'#ffffff',c3:'#eaf4ff',g3:true,gt:'linear',ang:135,pat:'none',pc:'#1da1f2',pa:.15,ps:28,img:'',fit:'cover',pos:'center',ov:'#ffffff',oa:0};
 const BGP=[['Langit',{}],['Sakura',{c1:'#fff0f6',c2:'#ffffff',c3:'#ffd9ea',pc:'#ff5fa2',pat:'dots'}],['Sunset',{c1:'#fff3e6',c2:'#ffffff',c3:'#ffd8b8',pc:'#ff7e5f',pat:'diag'}],['Mint',{c1:'#e8fff8',c2:'#ffffff',c3:'#d9f0ff',pc:'#00c9a7',pat:'grid'}],['Malam',{c1:'#0b1b2e',c2:'#14304f',c3:'#1c3f63',pc:'#7fc8ff',pa:.2,pat:'grid'}],['Putih',{mode:'solid',c1:'#ffffff'}]];
 const PATS=[['none','Tanpa pattern'],['dots','Titik'],['grid','Grid / kotak'],['stripes','Garis tegak'],['diag','Garis diagonal'],['checker','Papan catur'],['diamond','Belah ketupat'],['plus','Tanda plus']];
-function bgCSS(b){
+function bgCSS(b){if(b.mode==='photo')return`background-color:${b.c1}`;
   const p=rgba(b.pc||'#1da1f2',b.pa??.15),z=Math.max(6,+b.ps||28),L=[];
   const svg=d=>`url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${z}' height='${z}'>${d}</svg>`)}")`;
   if(b.pat==='dots')L.push([`radial-gradient(circle,${p} 1.6px,transparent 1.9px)`,`${z}px ${z}px`]);
@@ -66,19 +75,23 @@ function bgCSS(b){
 const pageH=()=>{const r=route();return r.page==='home'?S.site.home:(r.page==='p'&&S.item?S.item:null)};
 const bgHold=()=>S.bgT==='page'&&pageH()?pageH():S.site;
 const bgEff=()=>({...BG0,...(bgHold().bg||S.site.bg||{})});
-function applyBg(){const h=pageH();document.body.style.cssText=bgCSS({...BG0,...((h&&h.bg)||S.site.bg||{})})}
+function applyBg(){const h=pageH(),b={...BG0,...((h&&h.bg)||S.site.bg||{})},L=$('#bgp');
+  document.body.style.cssText=bgCSS(b);
+  if(L){const ph=b.mode==='photo'&&b.img;L.style.display=ph?'block':'none';
+    if(ph){const ov=rgba(b.ov||'#ffffff',b.oa??0);L.style.backgroundImage=`linear-gradient(${ov},${ov}),url("${String(b.img).replace(/"/g,'%22')}")`;L.style.backgroundSize='cover,'+(b.fit||'cover');L.style.backgroundPosition='center,'+(b.pos||'center')}}}
 function bgPanel(p){
   const b=bgEff(),site=S.bgT==='site'||!pageH();
-  p.className='fixed right-3 bottom-3 z-50 w-80 max-h-[75vh] overflow-auto bg-white rounded-2xl border border-sky-100 p-4 text-sm space-y-2 shadow-2xl fi';
+  p.className='fixed right-3 bottom-3 z-50 w-[min(20rem,calc(100vw-1.5rem))] max-h-[75vh] overflow-auto bg-white rounded-2xl border border-sky-100 p-4 text-sm space-y-2 shadow-2xl fi';
   const c=(k,l)=>`<label class="flex items-center gap-2">${l}<input data-bg="${k}" type="color" value="${b[k]}"></label>`;
   const r=(k,l,a,z,st)=>`<label class="block">${l}<input data-bg="${k}" type="range" min="${a}" max="${z}" step="${st}" value="${b[k]}" class="w-full"></label>`;
   const sel=(k,o)=>`<select data-bg="${k}" class="w-full">${o.map(([v,t])=>`<option value="${v}" ${v===b[k]?'selected':''}>${t}</option>`).join('')}</select>`;
   const h=t=>`<div class="pt-3 mt-1 border-t border-sky-50 text-[11px] font-semibold uppercase tracking-wider text-sky-600">${t}</div>`;
+  const COLORS=`${c('c1',b.mode==='solid'?'Warna':'Warna 1')}
+${b.mode==='solid'?'':c('c2','Warna 2')+`<label class="flex items-center gap-1"><input type="checkbox" data-bg="g3" ${b.g3?'checked':''}> Warna ke-3</label>`+(b.g3?c('c3','Warna 3'):'')+sel('gt',[['linear','Gradasi linear'],['radial','Gradasi radial']])+(b.gt==='radial'?'':r('ang','Sudut gradasi',0,360,1))}
+${h('Pattern')}${sel('pat',PATS)}${b.pat==='none'?'':c('pc','Warna pattern')+r('pa','Intensitas pattern',0.02,1,.02)+r('ps','Ukuran pattern',8,120,1)}`,PHOTO=`<button class="btn g" data-act="bgimg">${b.img?'Ganti foto':'Upload foto'}</button>${b.img?' <button class="btn g" data-act="bgimgx">Hapus foto</button>':''}${sel('fit',[['cover','Penuhi layar (cover)'],['contain','Muat utuh (contain)']])}${sel('pos',[['center','Tengah'],['top','Atas'],['bottom','Bawah'],['left','Kiri'],['right','Kanan']])}${c('ov','Warna lapisan')}${r('oa','Intensitas lapisan',0,.9,.02)}${c('c1','Warna dasar')}<p class="text-xs text-slate-500">Foto tetap diam saat halaman di-scroll. Naikkan lapisan agar teks mudah dibaca.</p>`;
   p.innerHTML=`<div class="flex justify-between items-center"><b>🎨 Background ${site?'seluruh situs':'halaman ini'}</b><button class="btn g" style="padding:2px 10px" data-act="bgclose">✕</button></div>
 ${h('Preset')}<div class="flex flex-wrap gap-2">${BGP.map((q,i)=>`<button data-act="bgpre" data-i="${i}" title="${q[0]}" class="w-8 h-8 rounded-full border border-slate-200 shadow" style="background:linear-gradient(135deg,${q[1].c1||BG0.c1},${q[1].c3||q[1].c1||BG0.c3})"></button>`).join('')}</div>
-${h('Warna')}${sel('mode',[['gradient','Gradasi'],['solid','Warna solid']])}${c('c1',b.mode==='solid'?'Warna':'Warna 1')}
-${b.mode==='solid'?'':c('c2','Warna 2')+`<label class="flex items-center gap-1"><input type="checkbox" data-bg="g3" ${b.g3?'checked':''}> Warna ke-3</label>`+(b.g3?c('c3','Warna 3'):'')+sel('gt',[['linear','Gradasi linear'],['radial','Gradasi radial']])+(b.gt==='radial'?'':r('ang','Sudut gradasi',0,360,1))}
-${h('Pattern')}${sel('pat',PATS)}${b.pat==='none'?'':c('pc','Warna pattern')+r('pa','Intensitas pattern',0.02,1,.02)+r('ps','Ukuran pattern',8,120,1)}
+${h('Warna')}${sel('mode',[['gradient','Gradasi'],['solid','Warna solid'],['photo','Foto']])}${b.mode==='photo'?PHOTO:COLORS}
 <div class="flex flex-wrap gap-2 pt-2">${site?'':'<button class="btn g" data-act="bgall">Jadikan global</button>'}<button class="btn g" data-act="bgreset">Reset</button><button class="btn" data-act="save">Simpan</button></div>`;
 }
 function fitStage(){document.querySelectorAll('.stage:not(.mi)').forEach(st=>{
@@ -87,7 +100,10 @@ function fitStage(){document.querySelectorAll('.stage:not(.mi)').forEach(st=>{
   st.style.height=Math.ceil(b+W*(S.edit?.12:.01))+'px'})}
 function spk(e){if(!e.spk)return'';let a=0;for(const c of e.id)a=(a*31+c.charCodeAt(0))>>>0;const R=()=>(a=(a*1664525+1013904223)>>>0)/4294967296;let o='';
   for(let i=0;i<(e.spn||10);i++)o+=`<i class="spk" style="left:${(R()*106-3).toFixed(1)}%;top:${(R()*120-15).toFixed(1)}%;font-size:max(8px,${(.5+R()*1.1).toFixed(2)}cqw);--d:${(1.4+R()*1.8).toFixed(2)}s;animation-delay:${(R()*3).toFixed(2)}s">${R()>.35?'✦':'✧'}</i>`;return o}
-const tHTML=(e,fs,al='')=>`<div class="tw" style="--fc:${e.fxc||'#ffc933'};--sp:${e.fxs||1}"><div class="tx ${e.tfx?'fx-'+e.tfx:''}" data-t="${esc(e.text)}" style="${tcss(e,fs)}${al}">${esc(e.text)}</div>${spk(e)}</div>`;
+const RX='\\{\\{(\\d*\\.?\\d+)\\|((?:(?!\\{\\{)[\\s\\S])*?)\\}\\}';
+const rich=t=>{let s=esc(t),i=0;while(i++<8&&new RegExp(RX).test(s))s=s.replace(new RegExp(RX,'g'),'<span style="font-size:$1em">$2</span>');return s};
+const plain=t=>{let s=String(t??''),i=0;while(i++<8&&new RegExp(RX).test(s))s=s.replace(new RegExp(RX,'g'),'$2');return s};
+const tHTML=(e,fs,al='')=>`<div class="tw" style="--fc:${e.fxc||'#ffc933'};--sp:${e.fxs||1}"><div class="tx ${e.tfx?'fx-'+e.tfx:''}" data-t="${esc(plain(e.text))}" style="${tcss(e,fs)}${al}">${rich(e.text)}</div>${spk(e)}</div>`;
 const ytId=u=>{u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(u)?u:null};
 function vidInner(e){const ar=e.ar||'16/9',r=`border-radius:${e.r||0}cqw;`;
   if(S.edit)return`<div style="aspect-ratio:${ar};${r}overflow:hidden;position:relative;background:#0b2a45"><img src="https://i.ytimg.com/vi/${esc(e.vid)}/hqdefault.jpg" draggable="false" class="w-full h-full object-cover pointer-events-none"><div style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"><span style="width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;color:#fff;font-size:20px">▶</span></div></div>`;
@@ -99,8 +115,9 @@ function applyFoot(){const f={...FOOT0,...(S.site.footer||{})},el=$('#foot'),R=d
   R.setProperty('--pb',f.on?Math.round(f.h*.6)+'px':'0px');R.setProperty('--ib',f.on&&f.text?(+f.ts+20)+'px':'8px');if(!el)return;
   el.style.display=f.on?'':'none';el.querySelector('.fg').style.cssText=`height:${f.h}px;background:linear-gradient(to top,${rgba(f.c,f.a)} ${f.s}%,${rgba(f.c,0)})`;
   const t=el.querySelector('.ft2');t.textContent=f.text;t.style.cssText=`color:${f.tc};font-size:${f.ts}px`}
-const syncSide=()=>{const el=$('.logoTxt');if(el){el.textContent=S.site.logoText??(S.site.logo?'':S.site.name);el.style.fontSize=(S.site.logoTs||16)+'px'}};
-const FOOTH='<div id="foot" class="fixed bottom-0 left-0 md:left-[295px] right-0 z-20 pointer-events-none"><div class="fg"></div><div class="ft2"></div></div>';
+const syncSide=()=>{const el=$('.logoTxt');if(el){el.textContent=S.site.logoText??(S.site.logo?'':S.site.name);el.style.fontSize=(S.site.logoTs||16)+'px'}renderMini()};
+const renderMini=()=>{const m=$('#mini');if(!m||!S.site)return;const lt=String(S.site.logoText??(S.site.logo?'':S.site.name)).split('\n')[0];m.innerHTML=`<span class="gt" style="font-size:18px;font-weight:700">☰</span>${S.site.logo?`<img src="${esc(S.site.logo)}" class="h-7 max-w-[90px] object-contain">`:''}${lt?`<b class="gt" style="font-family:Poppins,sans-serif;font-size:13px;font-weight:600;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis">${esc(lt)}</b>`:''}`};
+const FOOTH='<div id="foot" class="fixed bottom-0 left-0 right-0 z-20 pointer-events-none"><div class="fg"></div><div class="ft2"></div></div>';
 const isMob=()=>matchMedia('(max-width:767px)').matches;
 const stageD=els=>`<div class="stage ${S.edit?'ed':''}">${els.map((e,i)=>elHTML(e,S.edit?-1:i)).join('')}</div>`;
 function stage(els,home){
@@ -114,44 +131,47 @@ function stage(els,home){
     top=tx.filter(e=>e.size>=5);bot=tx.filter(e=>e.size<5);
   }
   const vd=els.filter(e=>e.type==='video').sort((a,b)=>a.y-b.y).map(vhtml).join('');
-  if(!st)return`<div class="mcard"><div></div><div class="mrow space-y-3">${vd}${bot.map(ft).join('')}</div><div></div></div>`;
-  return`<div class="mcard">${top.length?`<div class="mrow top space-y-2">${top.map(ft).join('')}</div>`:'<div></div>'}<div>${st}</div>${vd||bot.length?`<div class="mrow bot space-y-3">${vd}${bot.map(ft).join('')}</div>`:'<div></div>'}</div>`;
+  if(!st)return`<div class="mcard"><div class="space-y-3">${vd}${bot.map(ft).join('')}</div></div>`;
+  return`<div class="mcard">${top.length?`<div class="space-y-2">${top.map(ft).join('')}</div>`:''}<div>${st}</div>${vd||bot.length?`<div class="space-y-3">${vd}${bot.map(ft).join('')}</div>`:''}</div>`;
 }
 function side(r){
-  const P=S.site.projects,a=(h,t,l,on)=>`<a href="${h}" class="nv l${l} ${on?'on':''}">${t}</a>`,L=[a('#/home','Homepage',0,r.page==='home'),a('#/projects','Projects',0,r.page==='projects')];
-  P.forEach(p=>{const on=r.page==='p'&&r.pid===p.id;L.push(a(`#/p/${p.id}/characters`,esc(p.title),1,on));
-    if(on)[['characters','Characters'],['crew','Crew'],['gallery','Gallery']].forEach(([k,t])=>L.push(a(`#/p/${p.id}/${k}`,t,2,(r.sec||'characters')===k)))});
-  if(admin())L.push(a('#/setup','Page Setup',0,r.page==='setup'));
+  const a=(h,t,l,on,i)=>`<a href="${h}" class="nv l${l} ${on?'on':''}" style="--i:${i}">${t}</a>`,L=[],sec=r.sec||'characters';
+  S.site.menu.forEach(m=>{const i=L.length;
+    if(m.k==='home')L.push(a('#/home',esc(m.t),0,r.page==='home',i));
+    else if(m.k==='projects')L.push(a('#/projects',esc(m.t),0,r.page==='projects',i));
+    else if(m.k==='setup'){if(admin())L.push(a('#/setup',esc(m.t),0,r.page==='setup',i))}
+    else{const p=S.site.projects.find(x=>'p:'+x.id===m.k);if(!p)return;const on=r.page==='p'&&r.pid===p.id;L.push(a(`#/p/${p.id}/characters`,esc(m.t),1,on,i));
+      if(on)S.site.secs.forEach(s=>L.push(a(`#/p/${p.id}/${s.k}`,esc(s.t),2,sec===s.k,L.length)))}});
   const lt=S.site.logoText??(S.site.logo?'':S.site.name);
-  const logo=`<div class="flex items-center gap-3 px-5 h-24">${S.site.logo?`<img src="${esc(S.site.logo)}" class="h-12 max-w-[130px] object-contain">`:''}<b class="logoTxt gt" style="font-family:Poppins,sans-serif;font-size:${S.site.logoTs||16}px;font-weight:600;line-height:1.2;white-space:pre-line">${esc(lt)}</b></div>`;
-  return`<aside class="fixed left-0 top-0 h-full w-[295px] bg-white z-30 flex flex-col">${logo}<nav class="mt-2 flex-1 overflow-auto py-1">${L.join('<i class="sep"></i>')}</nav>
-  <div class="pb-6 text-center"><a href="#" data-act="${admin()?'logout':'login'}" class="btn" style="display:inline-block;padding:10px 32px">${admin()?'Logout':'Login'}</a></div></aside>
-  <button id="burger" class="md:hidden fixed top-3 left-3 z-20 btn" data-act="burger">☰</button>`;
+  const logo=`<div class="flex items-center gap-3 pl-5 pr-3 h-24 flex-none">${S.site.logo?`<img src="${esc(S.site.logo)}" class="h-12 max-w-[120px] object-contain">`:''}<b class="logoTxt gt min-w-0" style="font-family:Poppins,sans-serif;font-size:${S.site.logoTs||16}px;font-weight:600;line-height:1.2;white-space:pre-line">${esc(lt)}</b><button class="sbc" data-act="sb" title="Sembunyikan sidebar">‹</button></div>`;
+  return`${logo}<nav class="mt-2 flex-1 overflow-auto py-1">${L.join('<i class="sep"></i>')}</nav><div class="pb-6 text-center flex-none"><a href="#" data-act="${admin()?'logout':'login'}" class="btn" style="display:inline-block;padding:10px 32px">${admin()?'Logout':'Login'}</a></div>`;
 }
-function projectsV(){return`<div class="p-8 md:p-12"><h1 class="gt text-4xl md:text-5xl font-semibold text-center mb-10">Projects</h1><div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">${S.site.projects.map((p,i)=>`<a href="#/p/${p.id}/characters" class="fi group block rounded-3xl overflow-hidden bg-white border border-sky-100 shadow-lg shadow-sky-100 hover:shadow-2xl hover:shadow-sky-200 hover:-translate-y-2 transition duration-500" style="animation-delay:${i*100}ms"><div class="aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#0050c8] to-[#1da1f2]">${p.cover?`<img src="${esc(p.cover)}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">`:''}</div><div class="p-4 text-lg font-semibold flex items-center justify-between">${esc(p.title)}<span class="text-sky-400 transition group-hover:translate-x-1">→</span></div></a>`).join('')||'<p class="text-center">Belum ada project.</p>'}</div></div>`}
+function projectsV(){return`<div class="p-5 md:p-12"><h1 class="gt text-4xl md:text-5xl font-semibold text-center mb-10">Projects</h1><div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">${S.site.projects.map((p,i)=>`<a href="#/p/${p.id}/characters" class="fi group block rounded-3xl overflow-hidden bg-white border border-sky-100 shadow-lg shadow-sky-100 hover:shadow-2xl hover:shadow-sky-200 hover:-translate-y-2 transition duration-500" style="animation-delay:${i*100}ms"><div class="aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#0050c8] to-[#1da1f2]">${p.cover?`<img src="${esc(p.cover)}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">`:''}</div><div class="p-4 text-lg font-semibold flex items-center justify-between">${esc(p.title)}<span class="text-sky-400 transition group-hover:translate-x-1">→</span></div></a>`).join('')||'<p class="text-center">Belum ada project.</p>'}</div></div>`}
 function projectV(r){
   const p=S.site.projects.find(x=>x.id===r.pid),sec=r.sec||'characters';
   if(sec==='gallery')return`<div class="p-6 md:p-10"><h2 class="gt text-center text-4xl md:text-5xl font-semibold mb-8">${esc(p.title)}</h2>${admin()?`<div class="mb-4 flex gap-2"><button class="btn" data-act="addPhotos" data-pid="${p.id}">+ Tambah Foto</button></div>`:''}<div class="columns-2 md:columns-3 gap-4">${p.gallery.map((u,i)=>`<div class="relative mb-4 break-inside-avoid fi" style="animation-delay:${i*60}ms"><img src="${esc(u)}" data-lb="${esc(u)}" class="w-full rounded-2xl shadow-md cursor-zoom-in transition duration-500 hover:scale-[1.02] hover:shadow-xl">${admin()?`<button class="btn absolute top-2 right-2" data-act="delPhoto" data-pid="${p.id}" data-i="${i}">×</button>`:''}</div>`).join('')}</div>${p.gallery.length?'':'<p class="text-center">Belum ada foto.</p>'}</div>`;
   const items=p[sec],cur=items.find(i=>i.id===r.iid)||items[0];S.item=cur;S.els=cur?.elements||null;S.items=items;
   const dias=items.map(i=>`<a href="#/p/${p.id}/${sec}/${i.id}" class="dia ${i===cur?'on':''} ${admin()?'adm':''}" draggable="false" ${admin()?'title="Tarik untuk mengubah urutan"':''}><div class="o"></div><img class="i" draggable="false" src="${esc(i.icon||PH)}"></div></a>`.replace('</div></a>','</a>')).join('');
-  return`<div class="flex flex-col md:flex-row gap-2 p-3 md:p-6"><div class="diacol flex md:flex-col gap-4 items-center">${dias}${admin()?`<button class="btn" data-act="addItem" data-pid="${p.id}" data-sec="${sec}" title="Tambah">＋</button>`:''}</div><div class="flex-1 min-w-0">${cur?stage(cur.elements):`<p class="p-10 text-center">Belum ada data.${admin()?' Klik ＋ untuk menambah.':''}</p>`}</div></div>`;
+  return`<div class="flex flex-row-reverse md:flex-row gap-2 p-3 md:p-6"><div class="diacol flex flex-col gap-3 md:gap-4 items-center">${dias}${admin()?`<button class="btn" data-act="addItem" data-pid="${p.id}" data-sec="${sec}" title="Tambah">＋</button>`:''}</div><div class="flex-1 min-w-0">${cur?stage(cur.elements):`<p class="p-10 text-center">Belum ada data.${admin()?' Klik ＋ untuk menambah.':''}</p>`}</div></div>`;
 }
 function setupV(){const s=S.site,f=s.footer,lt=s.logoText??(s.logo?'':s.name);
+const MT={home:'Home',projects:'Daftar',setup:'Setup'},mrows=(l,arr)=>arr.map(m=>`<div class="mrw flex items-center gap-2 bg-white/80 border border-sky-100 rounded-xl px-2 py-1.5" data-l="${l}"><span class="hdl cursor-grab select-none px-2 text-lg text-sky-400" style="touch-action:none" title="Tarik untuk mengubah urutan">⠿</span><input data-mn="${l}.${arr.indexOf(m)}" value="${esc(m.t)}" class="flex-1 min-w-0"><span class="text-[11px] text-slate-400 w-14 text-right">${MT[m.k]||(m.k.startsWith('p:')?'Project':'')}</span></div>`).join('');
 const rg=(k,l,a,z,st,v)=>`<label class="block">${l}<input data-set="footer.${k}" type="range" min="${a}" max="${z}" step="${st}" value="${v}" class="w-full"></label>`;
-return`<div class="p-8 md:p-12 max-w-3xl space-y-9"><h1 class="gt text-4xl font-semibold">Page Setup</h1>
+return`<div class="p-5 md:p-12 max-w-3xl space-y-9"><h1 class="gt text-4xl font-semibold">Page Setup</h1>
 <section class="space-y-3"><h2 class="sh">Identitas</h2>
 <label class="block">Nama situs<input data-set="name" value="${esc(s.name)}" class="w-full"></label>
 <label class="block">Teks splash<input data-set="splash.text" value="${esc(s.splash.text)}" class="w-full"></label>
 <label class="block">Teks di samping logo (sidebar)<textarea data-set="logoText" rows="2" class="w-full">${esc(lt)}</textarea></label>
 <label class="block">Ukuran teks logo<input data-set="logoTs" type="range" min="11" max="28" step="1" value="${s.logoTs||16}" class="w-full"></label>
 <div class="flex flex-wrap gap-2"><button class="btn g" data-act="upLogo">Upload logo header</button><button class="btn g" data-act="upSplash">Upload logo splash</button></div></section>
+<section class="space-y-3"><h2 class="sh">Menu Sidebar</h2><p class="text-xs text-slate-500">Tarik ⠿ untuk mengubah urutan, ketik untuk mengganti nama.</p><div class="space-y-2">${mrows('menu',s.menu)}</div><h3 class="text-sm font-semibold text-sky-700 pt-2">Sub-menu di dalam project</h3><div class="space-y-2">${mrows('secs',s.secs)}</div></section>
 <section class="space-y-3"><h2 class="sh">Footer (gradasi putih → transparan, tetap di bawah layar)</h2>
 <label class="flex items-center gap-2"><input type="checkbox" data-set="footer.on" ${f.on?'checked':''}> Tampilkan footer</label>
 ${rg('h','Tinggi gradasi',40,280,2,f.h)}${rg('a','Intensitas warna',0,1,.05,f.a)}${rg('s','Bagian solid di bawah (%)',0,70,1,f.s)}
 <label class="flex items-center gap-2">Warna gradasi<input data-set="footer.c" type="color" value="${f.c}"></label>
 <label class="block">Teks footer<input data-set="footer.text" value="${esc(f.text)}" class="w-full"></label>
 <label class="flex items-center gap-2">Warna teks<input data-set="footer.tc" type="color" value="${f.tc}"></label>${rg('ts','Ukuran teks',10,24,1,f.ts)}</section>
-<section class="space-y-3"><h2 class="sh">Background</h2><button class="btn g" data-act="bg" data-t="site">🎨 Background situs (warna & pattern)</button></section>
+<section class="space-y-3"><h2 class="sh">Background</h2><button class="btn g" data-act="bg" data-t="site">🎨 Background situs (warna, pattern & foto)</button></section>
 <section class="space-y-3"><h2 class="sh">Projects</h2>${s.projects.map(p=>`<div class="flex gap-2 items-center"><input data-pt="${p.id}" value="${esc(p.title)}" class="flex-1"><button class="btn g" data-act="cover" data-pid="${p.id}">Cover</button><button class="btn g" data-act="delProject" data-pid="${p.id}">Hapus</button></div>`).join('')}
 <div class="flex gap-2 pt-2"><button class="btn g" data-act="addProject">+ Project</button></div></section>
 <div class="sticky bottom-4"><button class="btn" data-act="save" style="padding:10px 28px">Simpan semua</button></div></div>`}
@@ -166,16 +186,16 @@ function render(anim=true){
   if(admin()&&(S.els||S.items)){
     const sec=r.sec||'characters',lbl=sec==='crew'?'Crew':'Karakter',
     addI=S.items?`<button class="btn g" data-act="addItem" data-pid="${r.pid}" data-sec="${sec}">＋ ${lbl}</button>`:'';
-    bar=S.edit?`<div class="fixed top-3 right-3 z-50 flex flex-wrap gap-2 justify-end bg-white/80 backdrop-blur p-2 rounded-2xl shadow-lg border border-sky-100 max-w-[calc(100vw-1.5rem)]">${S.els?'<button class="btn g" data-act="addText">+ Teks</button><button class="btn g" data-act="addImg">+ Gambar</button><button class="btn g" data-act="addShape">+ Garis</button><button class="btn g" data-act="addGrad">+ Gradasi</button><button class="btn g" data-act="addVideo">+ Video</button>':''}${addI}${S.item?'<button class="btn g" data-act="icon">Ganti Icon</button><button class="btn g" data-act="mv" data-dir="-1">↑</button><button class="btn g" data-act="mv" data-dir="1">↓</button><button class="btn g" data-act="delItem">Hapus Item</button>':''}<button class="btn g" data-act="bg" data-t="page">🎨 Background</button><button class="btn" data-act="save">Simpan</button><button class="btn" data-act="done">Selesai</button></div>`
+    bar=S.edit?`<div class="fixed top-16 md:top-3 right-3 z-50 flex flex-wrap gap-2 justify-end bg-white/80 backdrop-blur p-2 rounded-2xl shadow-lg border border-sky-100 max-w-[calc(100vw-1.5rem)]">${S.els?'<button class="btn g" data-act="addText">+ Teks</button><button class="btn g" data-act="addImg">+ Gambar</button><button class="btn g" data-act="addShape">+ Garis</button><button class="btn g" data-act="addGrad">+ Gradasi</button><button class="btn g" data-act="addVideo">+ Video</button>':''}${addI}${S.item?'<button class="btn g" data-act="icon">Ganti Icon</button><button class="btn g" data-act="mv" data-dir="-1">↑</button><button class="btn g" data-act="mv" data-dir="1">↓</button><button class="btn g" data-act="delItem">Hapus Item</button>':''}<button class="btn g" data-act="bg" data-t="page">🎨 Background</button><button class="btn" data-act="save">Simpan</button><button class="btn" data-act="done">Selesai</button></div>`
     :`<div class="fixed bottom-5 right-5 z-40 flex gap-2">${addI}<button class="btn g" data-act="bg" data-t="page">🎨 Background</button>${S.els?'<button class="btn" data-act="edit">✎ Edit Halaman</button>':''}</div>`;
   }
-  $('#app').innerHTML=side(r)+`<main class="md:ml-[295px] pt-14 md:pt-0 min-h-screen ${anim?'pg':''} ${S.edit?'edm':''}">${v}</main>`+bar+FOOTH;applyBg();applyFoot();panel();requestAnimationFrame(()=>{fitMobile();fitStage()});setTimeout(fitStage,900);
+  $('#aside').innerHTML=side(r);renderMini();$('#app').innerHTML=`<main class="mn pt-16 md:pt-0 min-h-screen ${anim?'pg':''} ${S.edit?'edm':''}">${v}</main>`+bar+FOOTH;applyBg();applyFoot();panel();requestAnimationFrame(()=>{fitMobile();fitStage()});setTimeout(fitStage,900);
 }
 const selEl=()=>S.edit&&S.els?.find(x=>x.id===S.sel);
 function refresh(){const st=$('.stage');if(st)st.innerHTML=S.els.map(e=>elHTML(e)).join('');panel();fitStage()}
 function panel(){
   const e=selEl(),p=$('#panel');if(S.bgT)return bgPanel(p);if(!e){p.className='hidden';return}
-  p.className='fixed right-3 bottom-3 z-50 w-80 max-h-[70vh] overflow-auto bg-white rounded-2xl border border-sky-100 p-4 text-sm space-y-2 shadow-2xl fi';
+  p.className='fixed right-3 bottom-3 z-50 w-[min(20rem,calc(100vw-1.5rem))] max-h-[70vh] overflow-auto bg-white rounded-2xl border border-sky-100 p-4 text-sm space-y-2 shadow-2xl fi';
   const r=(k,l,a,b,s,d=a)=>`<label class="block">${l}<input data-k="${k}" type="range" min="${a}" max="${b}" step="${s}" value="${e[k]??d}" class="w-full"></label>`;
   const c=(k,l,d='#ffffff')=>`<label class="flex items-center gap-2">${l}<input data-k="${k}" type="color" value="${e[k]||d}"></label>`;
   const ck=(k,l)=>`<label class="flex items-center gap-1"><input type="checkbox" data-k="${k}" ${e[k]?'checked':''}> ${l}</label>`;
@@ -183,7 +203,7 @@ function panel(){
   const sel=(k,o)=>`<select data-k="${k}" class="w-full">${o.map(([v,t])=>`<option value="${v}" ${v===e[k]?'selected':''}>${t}</option>`).join('')}</select>`;
   const h=t=>`<div class="pt-3 mt-1 border-t border-sky-50 text-[11px] font-semibold uppercase tracking-wider text-sky-600">${t}</div>`;
   let x=`<b>${e.type.toUpperCase()}</b>`;
-  if(e.type==='text')x+=h('Teks')+`<textarea data-k="text" rows="3" class="w-full">${esc(e.text)}</textarea>${sel('font',FONTS.map(f=>[f,f]))}${sel('align',[['left','Rata kiri'],['center','Tengah'],['right','Rata kanan'],['justify','Justify (rata kiri-kanan)']])}${r('size','Ukuran',.5,12,.1)}${r('lh','Jarak baris',.8,3,.05,1.2)}${r('ls','Jarak huruf',-.1,1,.01,0)}${r('ws','Jarak kata',0,1,.02,0)}<div class="flex gap-3">${ck('bold','Tebal')}${ck('ital','Miring')}${ck('up','KAPITAL')}</div>${r('sw','Outline',0,.6,.02,0)}${e.sw?c('sc','Warna outline'):''}`+h('Efek Teks')+sel('tfx',[['','Tanpa efek'],['shine','Shine (kilau bergerak)'],['pulse','Glow berdenyut'],['float','Melayang'],['sway','Bergoyang halus'],['rainbow','Pelangi (hue)'],['flicker','Neon berkedip'],['flow','Gradasi mengalir (butuh gradasi)']])+ck('spk','Sparkle ✦')+(e.spk?r('spn','Jumlah sparkle',3,30,1,10):'')+(e.tfx||e.spk?c('fxc','Warna efek','#ffc933')+r('fxs','Kecepatan',.3,3,.1,1):'');
+  if(e.type==='text')x+=h('Teks')+`<textarea data-k="text" rows="3" class="w-full">${esc(e.text)}</textarea><div class="rounded-xl bg-sky-50 p-2 space-y-1"><div class="text-xs font-semibold text-sky-700">Ukuran teks terpilih — blok dulu sebagian teks di kotak di atas</div><div class="flex flex-wrap gap-1">${[.6,.8,1.25,1.5,2,3].map(m=>`<button class="btn g" style="padding:3px 9px" data-act="selsz" data-m="${m}">${m}×</button>`).join('')}</div><div class="flex gap-1 items-center"><input id="selm" type="number" step=".1" min=".2" max="8" value="1.5" class="w-20"><button class="btn g" data-act="selsz">Terapkan</button><button class="btn g" data-act="selclr">Reset</button></div><div class="text-[11px] text-slate-500">Ditulis sebagai {{skala|teks}} — tetap bisa diedit manual.</div></div>${sel('font',FONTS.map(f=>[f,f]))}${sel('align',[['left','Rata kiri'],['center','Tengah'],['right','Rata kanan'],['justify','Justify (rata kiri-kanan)']])}${r('size','Ukuran',.5,12,.1)}${r('lh','Jarak baris',.8,3,.05,1.2)}${r('ls','Jarak huruf',-.1,1,.01,0)}${r('ws','Jarak kata',0,1,.02,0)}<div class="flex gap-3">${ck('bold','Tebal')}${ck('ital','Miring')}${ck('up','KAPITAL')}</div>${r('sw','Outline',0,.6,.02,0)}${e.sw?c('sc','Warna outline'):''}`+h('Efek Teks')+sel('tfx',[['','Tanpa efek'],['shine','Shine (kilau bergerak)'],['pulse','Glow berdenyut'],['float','Melayang'],['sway','Bergoyang halus'],['rainbow','Pelangi (hue)'],['flicker','Neon berkedip'],['flow','Gradasi mengalir (butuh gradasi)']])+ck('spk','Sparkle ✦')+(e.spk?r('spn','Jumlah sparkle',3,30,1,10):'')+(e.tfx||e.spk?c('fxc','Warna efek','#ffc933')+r('fxs','Kecepatan',.3,3,.1,1):'');
   if(e.type==='shape')x+=h('Bentuk')+r('h','Tinggi',.05,130,.05)+r('r','Sudut membulat',0,50,.5,0)+'<button class="btn g" data-act="fill">Penuhi halaman</button>';
   if(e.type==='image')x+=h('Gambar')+'<button class="btn g" data-act="swapImg">Ganti gambar</button>'+r('r','Sudut membulat',0,50,.5,0);
   if(e.type==='video')x+=h('Video YouTube')+'<button class="btn g" data-act="swapVid">Ganti link</button>'+sel('ar',[['16/9','16:9 (landscape)'],['9/16','9:16 (Shorts)'],['4/3','4:3'],['1/1','1:1']])+r('r','Sudut membulat',0,10,.5,0)+ck('loop','Ulangi (loop)')+ck('ap','Autoplay (tanpa suara)');
@@ -231,7 +251,15 @@ function cropIcon(file){return new Promise(async res=>{
 function login(){$('#modal').innerHTML=`<div class="fixed inset-0 z-[90] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center fi" id="mb"><div class="bg-white rounded-3xl p-7 w-80 space-y-4 shadow-2xl"><h3 class="gt text-2xl font-semibold">Login Admin</h3><input id="pw" type="password" placeholder="Password" class="w-full"><button class="btn w-full" data-act="doLogin">Masuk</button></div></div>`;$('#pw').focus();$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')act('doLogin',{})})}
 async function act(a,d){
   const P=S.site.projects,pr=P.find(p=>p.id===d.pid),e=selEl();
-  if(a==='burger')return $('aside').classList.toggle('open');
+  if(a==='sb'){const o=document.body.classList.toggle('sbOff');if(!isMob())localStorage.setItem('fgo-sb',o?'1':'0');return}
+  if(a==='selsz'&&e&&e.type==='text'){const m=+(d.m||$('#selm')?.value)||1,[s0,s1]=S.tsel||[0,0];
+    if(!(s1>s0))return toast('Blok dulu bagian teks yang ingin diubah ukurannya');
+    const t=e.text,mid=t.slice(s0,s1).replace(/\{\{[\d.]+\|/g,'').replace(/\}\}/g,'');
+    e.text=t.slice(0,s0)+(m===1?mid:`{{${m}|${mid}}}`)+t.slice(s1);S.tsel=null;return refresh()}
+  if(a==='selclr'&&e&&e.type==='text'){const[s0,s1]=S.tsel||[0,0],st=x=>x.replace(/\{\{[\d.]+\|/g,'').replace(/\}\}/g,'');
+    e.text=s1>s0?e.text.slice(0,s0)+st(e.text.slice(s0,s1))+e.text.slice(s1):st(e.text);S.tsel=null;return refresh()}
+  if(a==='bgimg'){const[f]=await pick();if(!f)return;const u=await upload(f,2400);if(u){const h=bgHold();h.bg??={...bgEff()};h.bg.img=u;h.bg.mode='photo';applyBg();panel()}return}
+  if(a==='bgimgx'){const h=bgHold();h.bg??={...bgEff()};h.bg.img='';applyBg();return panel()}
   if(a==='bg'){S.bgT=d.t==='site'||!pageH()?'site':'page';S.sel=null;if(S.edit)refresh();else panel();return}
   if(a==='bgclose'){S.bgT=null;return panel()}
   if(a==='bgpre'){bgHold().bg={...BG0,...BGP[+d.i][1]};applyBg();return panel()}
@@ -270,39 +298,47 @@ async function act(a,d){
   if(a==='delPhoto'){pr.gallery.splice(+d.i,1);render(false);return save()}
   if(a==='upLogo'||a==='upSplash'){const[f]=await pick();if(!f)return;const u=await upload(f,800);if(u){a==='upLogo'?S.site.logo=u:S.site.splash.logo=u;render(false);save()}return}
   if(a==='cover'){const[f]=await pick();if(!f)return;const u=await upload(f,1200);if(u){pr.cover=u;save()}return}
-  if(a==='addProject'){P.push({id:uid(),title:'Project Baru',cover:'',gallery:[],characters:[],crew:[]});render(false);return save()}
-  if(a==='delProject'){if(confirm('Hapus project beserta isinya?')){P.splice(P.indexOf(pr),1);render(false);save()}}
+  if(a==='addProject'){P.push({id:uid(),title:'Project Baru',cover:'',gallery:[],characters:[],crew:[]});normMenu(S.site);render(false);return save()}
+  if(a==='delProject'){if(confirm('Hapus project beserta isinya?')){P.splice(P.indexOf(pr),1);normMenu(S.site);render(false);save()}}
 }
 document.addEventListener('click',ev=>{
+  if(ev.target.closest('#aside .nv')&&isMob())document.body.classList.add('sbOff');
   const b=ev.target.closest('[data-act]');if(b){ev.preventDefault();return act(b.dataset.act,b.dataset)}
   const lb=ev.target.closest('[data-lb]');if(lb){$('#modal').innerHTML=`<div class="fixed inset-0 z-[90] bg-black/85 flex items-center justify-center p-4 fi cursor-zoom-out" onclick="this.remove()"><img src="${esc(lb.dataset.lb)}" class="max-w-full max-h-full rounded-lg"></div>`}
 });
 document.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.set){const k=t.dataset.set.split('.'),v=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;k.length>1?S.site[k[0]][k[1]]=v:S.site[k[0]]=v;applyFoot();syncSide()}
-  if(t.dataset.pt)S.site.projects.find(p=>p.id===t.dataset.pt).title=t.value});
+  if(t.dataset.mn){const[l,i]=t.dataset.mn.split('.');S.site[l][+i].t=t.value;$('#aside').innerHTML=side(route());renderMini()}
+  if(t.dataset.pt){const p=S.site.projects.find(p=>p.id===t.dataset.pt),m=S.site.menu.find(x=>x.k==='p:'+p.id);if(m&&m.t===p.title)m.t=t.value;p.title=t.value;$('#aside').innerHTML=side(route())}});
 const rk=()=>{const r=route();return r.page==='p'&&r.sec!=='gallery'?r.pid+'/'+(r.sec||'characters'):r.page};let prev=rk();
-matchMedia('(max-width:767px)').addEventListener('change',()=>{if(S.site)render(false)});
-let dd=null,noClick=false;
+document.body.classList.toggle('sbOff',isMob()||localStorage.getItem('fgo-sb')==='1');
+matchMedia('(max-width:767px)').addEventListener('change',()=>{document.body.classList.toggle('sbOff',isMob()||localStorage.getItem('fgo-sb')==='1');if(S.site)render(false)});
+let noClick=false;
+const reorder=(arr,i,j)=>{const[m]=arr.splice(i,1);arr.splice(j,0,m)};
+function dragSort(ev,el,col,done){
+  const i=col.indexOf(el);if(i<0)return;let go=false,j=i;
+  const c=col.map(d=>{const r=d.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}),x0=ev.clientX,y0=ev.clientY;
+  const st=col.length>1?[c[1][0]-c[0][0],c[1][1]-c[0][1]]:[0,0];
+  const mv=m=>{const dx=m.clientX-x0,dy=m.clientY-y0;
+    if(!go){if(Math.hypot(dx,dy)<6)return;go=true;el.style.transition='none';el.classList.add('dragging')}
+    el.style.transform=`translate(${dx}px,${dy}px) scale(1.06)`;
+    const px=c[i][0]+dx,py=c[i][1]+dy;let b=1e9;
+    c.forEach((q,k)=>{const d=Math.hypot(q[0]-px,q[1]-py);if(d<b){b=d;j=k}});
+    col.forEach((d,k)=>{if(k===i)return;const t=i<j&&k>i&&k<=j?-1:i>j&&k>=j&&k<i?1:0;d.style.transform=t?`translate(${t*st[0]}px,${t*st[1]}px)`:''})};
+  const end=ok=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',cx);if(go){noClick=true;setTimeout(()=>noClick=false,0);done(i,ok?j:i)}};
+  const up=()=>end(true),cx=()=>end(false);
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',cx);
+}
 document.addEventListener('pointerdown',ev=>{
-  const el=ev.target.closest('.dia.adm');if(!el||ev.button>0)return;
-  const col=[...document.querySelectorAll('.dia.adm')],i=col.indexOf(el);
-  dd={el,col,i,j:i,x:ev.clientX,y:ev.clientY,go:false,c:col.map(d=>{const r=d.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})};
+  if(ev.button>0)return;
+  const el=ev.target.closest('.dia.adm');
+  if(el)return dragSort(ev,el,[...document.querySelectorAll('.dia.adm')],(i,j)=>{if(i!==j){reorder(S.items,i,j);render(false);save()}else render(false)});
+  const h=ev.target.closest('.hdl');
+  if(h){const row=h.closest('.mrw'),l=row.dataset.l;ev.preventDefault();
+    dragSort(ev,row,[...document.querySelectorAll(`.mrw[data-l="${l}"]`)],(i,j)=>{if(i!==j){reorder(S.site[l],i,j);render(false);save()}else render(false)})}
 });
-addEventListener('pointermove',ev=>{
-  if(!dd)return;const dx=ev.clientX-dd.x,dy=ev.clientY-dd.y;
-  if(!dd.go){if(Math.hypot(dx,dy)<6)return;dd.go=true;dd.el.style.transition='none';dd.el.style.zIndex=10}
-  dd.el.style.transform=`translate(${dx}px,${dy}px) scale(1.12)`;
-  const px=dd.c[dd.i][0]+dx,py=dd.c[dd.i][1]+dy;let j=0,b=1e9;
-  dd.c.forEach((c,k)=>{const q=Math.hypot(c[0]-px,c[1]-py);if(q<b){b=q;j=k}});dd.j=j;
-  const st=dd.col.length>1?[dd.c[1][0]-dd.c[0][0],dd.c[1][1]-dd.c[0][1]]:[0,0];
-  dd.col.forEach((d,k)=>{if(k===dd.i)return;const m=dd.i<j&&k>dd.i&&k<=j?-1:dd.i>j&&k>=j&&k<dd.i?1:0;d.style.transform=m?`translate(${m*st[0]}px,${m*st[1]}px)`:''});
-});
-addEventListener('pointerup',()=>{
-  if(!dd)return;const d=dd;dd=null;if(!d.go)return;noClick=true;setTimeout(()=>noClick=false,0);
-  if(d.j!==d.i){const[m]=S.items.splice(d.i,1);S.items.splice(d.j,0,m);render(false);save()}else render(false);
-});
-addEventListener('pointercancel',()=>{if(dd){dd=null;render(false)}});
 document.addEventListener('click',ev=>{if(noClick&&ev.target.closest('.dia')){ev.preventDefault();ev.stopPropagation()}},true);
+['select','keyup','mouseup','touchend','focusout','input'].forEach(n=>$('#panel').addEventListener(n,ev=>{const t=ev.target;if(t.dataset&&t.dataset.k==='text')S.tsel=[t.selectionStart,t.selectionEnd]},true));
 let tm;
 addEventListener('hashchange',()=>{
   const k=rk(),same=k===prev&&route().page==='p';
@@ -315,9 +351,9 @@ function fitMobile(){document.querySelectorAll('.mst').forEach(m=>{
   const W=m.clientWidth,inn=m.firstElementChild;let b=0;
   inn.querySelectorAll('.el').forEach(el=>{if(el.querySelector('img'))b=Math.max(b,inn.offsetTop+el.offsetTop+el.offsetHeight)});
   if(!b)return;b+=8;
-  const maxH=Math.max(240,innerHeight*.6);
+  const maxH=Math.max(220,innerHeight*.46);
   if(b>maxH){m.style.width=W*maxH/b+'px';m.style.height=Math.ceil(maxH)+'px'}else m.style.height=Math.ceil(b)+'px';
-});document.querySelectorAll('.mcard').forEach(c=>{c.classList.remove('tall');if(c.offsetHeight>innerHeight+8)c.classList.add('tall')})}
+})}
 addEventListener('resize',()=>{fitMobile();fitStage()});
 document.addEventListener('load',e=>{if(e.target.tagName==='IMG'){if(e.target.closest('.mst'))fitMobile();else fitStage()}},true);
 (async()=>{
