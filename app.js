@@ -48,11 +48,14 @@ const sc=(c,a,n)=>n?rgba(c||'#ffffff',0):ca(c,a);
 const G=e=>`${e.gt==='radial'?'radial-gradient(circle at center':`linear-gradient(${e.ang??90}deg`},${sc(e.color,e.a1,e.n1)},${e.g3?sc(e.color3||'#ffffff',e.a3,e.n3)+',':''}${sc(e.color2,e.a2,e.n2)})`;
 const fx=e=>{if(!e.sh)return'';const d=`drop-shadow(${e.shX||0}cqw ${e.shY||0}cqw ${e.shB??1}cqw ${rgba(e.shC||'#1da1f2',e.shA??.8)})`;return`filter:${Array(e.shS||1).fill(d).join(' ')};`};
 const tcss=(e,fs)=>`font-family:${e.font},sans-serif;font-size:${fs};text-align:${e.align};line-height:${e.lh??1.2};letter-spacing:${e.ls??0}em;word-spacing:${e.ws??0}em;${e.bold?'font-weight:700;':''}${e.ital?'font-style:italic;':''}${e.up?'text-transform:uppercase;':''}${e.sw?`-webkit-text-stroke:${e.sw}cqw ${e.sc||'#ffffff'};paint-order:stroke fill;`:''}${e.align==='justify'?'text-justify:inter-word;':''}white-space:pre-wrap;${e.grad?`background:${G(e)};-webkit-background-clip:text;background-clip:text;color:transparent`:`color:${e.color}`}`;
+const fadeCSS=e=>{const t=+e.fT||0,b=+e.fB||0,l=+e.fL||0,r=+e.fR||0;if(!(t||b||l||r))return'';
+  const v=`linear-gradient(to bottom,transparent 0,#000 ${t}%,#000 ${100-b}%,transparent 100%)`,h=`linear-gradient(to right,transparent 0,#000 ${l}%,#000 ${100-r}%,transparent 100%)`;
+  return`-webkit-mask-image:${v},${h};mask-image:${v},${h};-webkit-mask-composite:source-in;mask-composite:intersect;`};
 function elHTML(e,i=-1){
   const sel=S.edit&&S.sel===e.id;let inner;
   if(e.type==='text')inner=tHTML(e,e.size+'cqw');
   else if(e.type==='video')inner=vidInner(e);
-  else if(e.type==='image')inner=`<img src="${esc(e.src)}" draggable="false" class="block w-full select-none pointer-events-none" style="border-radius:${e.r||0}cqw">`;
+  else if(e.type==='image')inner=`<img src="${esc(e.src)}" draggable="false" class="block w-full select-none pointer-events-none" style="border-radius:${e.r||0}cqw;${fadeCSS(e)}">`;
   else inner=`<div style="height:${e.h}cqw;border-radius:${e.r||0}cqw;background:${e.grad?G(e):e.color}"></div>`;
   return`<div class="el ${S.edit?'ed':''} ${sel?'sel':''} ${i>=0?'fi':''}" data-id="${e.id}" style="left:${e.x}%;top:${(e.y*1.25).toFixed(3)}cqw;width:${e.w}%;z-index:${e.z||1};opacity:${e.opacity??1};transform:rotate(${e.rotate||0}deg)${e.fx||e.fy?` scale(${e.fx?-1:1},${e.fy?-1:1})`:''};${e.type==='shape'&&!e.fx&&!e.fy?'transform-origin:0 50%;':''}${fx(e)}${i>=0?`animation-delay:${i*90}ms`:''}">${inner}${sel?'<i class="rh"></i>':''}</div>`;
 }
@@ -103,7 +106,7 @@ function spk(e){if(!e.spk)return'';let a=0;for(const c of e.id)a=(a*31+c.charCod
 const RX='\\{\\{(\\d*\\.?\\d+)\\|((?:(?!\\{\\{)[\\s\\S])*?)\\}\\}';
 const rich=t=>{let s=esc(t),i=0;while(i++<8&&new RegExp(RX).test(s))s=s.replace(new RegExp(RX,'g'),'<span style="font-size:$1em">$2</span>');return s};
 const plain=t=>{let s=String(t??''),i=0;while(i++<8&&new RegExp(RX).test(s))s=s.replace(new RegExp(RX,'g'),'$2');return s};
-const tHTML=(e,fs,al='')=>`<div class="tw" style="--fc:${e.fxc||'#ffc933'};--sp:${e.fxs||1}"><div class="tx ${e.tfx?'fx-'+e.tfx:''}" data-t="${esc(plain(e.text))}" style="${tcss(e,fs)}${al}">${rich(e.text)}</div>${spk(e)}</div>`;
+const tHTML=(e,fs,al='',flow=false)=>`<div class="tw" style="--fc:${e.fxc||'#ffc933'};--sp:${e.fxs||1}${!flow&&e.th?`;height:${e.th}cqw;display:flex;flex-direction:column;justify-content:${{t:'flex-start',c:'center',b:'flex-end'}[e.va||'t']}`:''}"><div class="tx ${e.tfx?'fx-'+e.tfx:''}" data-t="${esc(plain(e.text))}" style="${tcss(e,fs)}${al}">${rich(e.text)}</div>${spk(e)}</div>`;
 const ytId=u=>{u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(u)?u:null};
 function vidInner(e){const ar=e.ar||'16/9',r=`border-radius:${e.r||0}cqw;`;
   if(S.edit)return`<div style="aspect-ratio:${ar};${r}overflow:hidden;position:relative;background:#0b2a45"><img src="https://i.ytimg.com/vi/${esc(e.vid)}/hqdefault.jpg" draggable="false" class="w-full h-full object-cover pointer-events-none"><div style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"><span style="width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;color:#fff;font-size:20px">▶</span></div></div>`;
@@ -123,7 +126,7 @@ const stageD=els=>`<div class="stage ${S.edit?'ed':''}">${els.map((e,i)=>elHTML(
 function stage(els,home){
   if(S.edit||!isMob())return stageD(els);
   const im=els.filter(e=>e.type==='image'),vis=els.filter(e=>e.type==='image'||(e.type==='shape'&&e.h>=2)),tx=els.filter(e=>e.type==='text').sort((a,b)=>a.y-b.y||a.x-b.x);
-  const ft=e=>`<div class="fi ft" style="${fx(e)}opacity:${e.opacity??1}">${tHTML(e,`clamp(${e.size<1.3?10:14}px,${(e.size*2.3).toFixed(1)}vw,44px)`,e.align==='left'?'text-align:center;':'')}</div>`;
+  const ft=e=>`<div class="fi ft" style="${fx(e)}opacity:${e.opacity??1}">${tHTML(e,`clamp(${e.size<1.3?10:14}px,${(e.size*2.3).toFixed(1)}vw,44px)`,e.align==='left'?'text-align:center;':'',true)}</div>`;
   let st='',top=[],bot=tx;
   if(im.length){
     const x0=Math.max(0,Math.min(...im.map(e=>e.x))-3),x1=Math.min(100,Math.max(...im.map(e=>e.x+e.w))+3),k=Math.min(3,Math.max(1,100/(x1-x0))),ty=Math.min(60,Math.max(0,Math.min(...im.map(e=>e.y))-2));
@@ -186,7 +189,7 @@ function render(anim=true){
   if(admin()&&(S.els||S.items)){
     const sec=r.sec||'characters',lbl=sec==='crew'?'Crew':'Karakter',
     addI=S.items?`<button class="btn g" data-act="addItem" data-pid="${r.pid}" data-sec="${sec}">＋ ${lbl}</button>`:'';
-    bar=S.edit?`<div class="fixed top-16 md:top-3 right-3 z-50 flex flex-wrap gap-2 justify-end bg-white/80 backdrop-blur p-2 rounded-2xl shadow-lg border border-sky-100 max-w-[calc(100vw-1.5rem)]">${S.els?'<button class="btn g" data-act="addText">+ Teks</button><button class="btn g" data-act="addImg">+ Gambar</button><button class="btn g" data-act="addShape">+ Garis</button><button class="btn g" data-act="addGrad">+ Gradasi</button><button class="btn g" data-act="addVideo">+ Video</button>':''}${addI}${S.item?'<button class="btn g" data-act="icon">Ganti Icon</button><button class="btn g" data-act="mv" data-dir="-1">↑</button><button class="btn g" data-act="mv" data-dir="1">↓</button><button class="btn g" data-act="delItem">Hapus Item</button>':''}<button class="btn g" data-act="bg" data-t="page">🎨 Background</button><button class="btn" data-act="save">Simpan</button><button class="btn" data-act="done">Selesai</button></div>`
+    bar=S.edit?`<div class="fixed top-16 md:top-3 right-3 z-50 flex flex-wrap gap-2 justify-end bg-white/80 backdrop-blur p-2 rounded-2xl shadow-lg border border-sky-100 max-w-[calc(100vw-1.5rem)]">${S.els?'<button class="btn g" data-act="addText">+ Teks</button><button class="btn g" data-act="addImg">+ Gambar</button><button class="btn g" data-act="addShape">+ Garis</button><button class="btn g" data-act="addGrad">+ Gradasi</button><button class="btn g" data-act="addVideo">+ Video</button><button class="btn g" data-act="paste">📋 Tempel</button><button class="btn g" data-act="copyall">⧉ Salin semua</button>':''}${addI}${S.item?'<button class="btn g" data-act="icon">Ganti Icon</button><button class="btn g" data-act="mv" data-dir="-1">↑</button><button class="btn g" data-act="mv" data-dir="1">↓</button><button class="btn g" data-act="delItem">Hapus Item</button>':''}<button class="btn g" data-act="bg" data-t="page">🎨 Background</button><button class="btn" data-act="save">Simpan</button><button class="btn" data-act="done">Selesai</button></div>`
     :`<div class="fixed bottom-5 right-5 z-40 flex gap-2">${addI}<button class="btn g" data-act="bg" data-t="page">🎨 Background</button>${S.els?'<button class="btn" data-act="edit">✎ Edit Halaman</button>':''}</div>`;
   }
   $('#aside').innerHTML=side(r);renderMini();$('#app').innerHTML=`<main class="mn pt-16 md:pt-0 min-h-screen ${anim?'pg':''} ${S.edit?'edm':''}">${v}</main>`+bar+FOOTH;applyBg();applyFoot();panel();requestAnimationFrame(()=>{fitMobile();fitStage()});setTimeout(fitStage,900);
@@ -203,16 +206,16 @@ function panel(){
   const sel=(k,o)=>`<select data-k="${k}" class="w-full">${o.map(([v,t])=>`<option value="${v}" ${v===e[k]?'selected':''}>${t}</option>`).join('')}</select>`;
   const h=t=>`<div class="pt-3 mt-1 border-t border-sky-50 text-[11px] font-semibold uppercase tracking-wider text-sky-600">${t}</div>`;
   let x=`<b>${e.type.toUpperCase()}</b>`;
-  if(e.type==='text')x+=h('Teks')+`<textarea data-k="text" rows="3" class="w-full">${esc(e.text)}</textarea><div class="rounded-xl bg-sky-50 p-2 space-y-1"><div class="text-xs font-semibold text-sky-700">Ukuran teks terpilih — blok dulu sebagian teks di kotak di atas</div><div class="flex flex-wrap gap-1">${[.6,.8,1.25,1.5,2,3].map(m=>`<button class="btn g" style="padding:3px 9px" data-act="selsz" data-m="${m}">${m}×</button>`).join('')}</div><div class="flex gap-1 items-center"><input id="selm" type="number" step=".1" min=".2" max="8" value="1.5" class="w-20"><button class="btn g" data-act="selsz">Terapkan</button><button class="btn g" data-act="selclr">Reset</button></div><div class="text-[11px] text-slate-500">Ditulis sebagai {{skala|teks}} — tetap bisa diedit manual.</div></div>${sel('font',FONTS.map(f=>[f,f]))}${sel('align',[['left','Rata kiri'],['center','Tengah'],['right','Rata kanan'],['justify','Justify (rata kiri-kanan)']])}${r('size','Ukuran',.5,12,.1)}${r('lh','Jarak baris',.8,3,.05,1.2)}${r('ls','Jarak huruf',-.1,1,.01,0)}${r('ws','Jarak kata',0,1,.02,0)}<div class="flex gap-3">${ck('bold','Tebal')}${ck('ital','Miring')}${ck('up','KAPITAL')}</div>${r('sw','Outline',0,.6,.02,0)}${e.sw?c('sc','Warna outline'):''}`+h('Efek Teks')+sel('tfx',[['','Tanpa efek'],['shine','Shine (kilau bergerak)'],['pulse','Glow berdenyut'],['float','Melayang'],['sway','Bergoyang halus'],['rainbow','Pelangi (hue)'],['flicker','Neon berkedip'],['flow','Gradasi mengalir (butuh gradasi)']])+ck('spk','Sparkle ✦')+(e.spk?r('spn','Jumlah sparkle',3,30,1,10):'')+(e.tfx||e.spk?c('fxc','Warna efek','#ffc933')+r('fxs','Kecepatan',.3,3,.1,1):'');
+  if(e.type==='text')x+=h('Teks')+`<textarea data-k="text" rows="3" class="w-full">${esc(e.text)}</textarea><div class="rounded-xl bg-sky-50 p-2 space-y-1"><div class="text-xs font-semibold text-sky-700">Ukuran teks terpilih — blok dulu sebagian teks di kotak di atas</div><div class="flex flex-wrap gap-1">${[.6,.8,1.25,1.5,2,3].map(m=>`<button class="btn g" style="padding:3px 9px" data-act="selsz" data-m="${m}">${m}×</button>`).join('')}</div><div class="flex gap-1 items-center"><input id="selm" type="number" step=".1" min=".2" max="8" value="1.5" class="w-20"><button class="btn g" data-act="selsz">Terapkan</button><button class="btn g" data-act="selclr">Reset</button></div><div class="text-[11px] text-slate-500">Ditulis sebagai {{skala|teks}} — tetap bisa diedit manual.</div></div>${sel('font',FONTS.map(f=>[f,f]))}${sel('align',[['left','Rata kiri'],['center','Tengah'],['right','Rata kanan'],['justify','Justify (rata kiri-kanan)']])}${sel('va',[['t','Posisi teks: atas'],['c','Posisi teks: tengah (vertikal)'],['b','Posisi teks: bawah']])}${r('th','Tinggi kotak teks (0 = otomatis)',0,125,.5,0)}${r('size','Ukuran',.5,12,.1)}${r('lh','Jarak baris',.8,3,.05,1.2)}${r('ls','Jarak huruf',-.1,1,.01,0)}${r('ws','Jarak kata',0,1,.02,0)}<div class="flex gap-3">${ck('bold','Tebal')}${ck('ital','Miring')}${ck('up','KAPITAL')}</div>${r('sw','Outline',0,.6,.02,0)}${e.sw?c('sc','Warna outline'):''}`+h('Efek Teks')+sel('tfx',[['','Tanpa efek'],['shine','Shine (kilau bergerak)'],['pulse','Glow berdenyut'],['float','Melayang'],['sway','Bergoyang halus'],['rainbow','Pelangi (hue)'],['flicker','Neon berkedip'],['flow','Gradasi mengalir (butuh gradasi)']])+ck('spk','Sparkle ✦')+(e.spk?r('spn','Jumlah sparkle',3,30,1,10):'')+(e.tfx||e.spk?c('fxc','Warna efek','#ffc933')+r('fxs','Kecepatan',.3,3,.1,1):'');
   if(e.type==='shape')x+=h('Bentuk')+r('h','Tinggi',.05,130,.05)+r('r','Sudut membulat',0,50,.5,0)+'<button class="btn g" data-act="fill">Penuhi halaman</button>';
-  if(e.type==='image')x+=h('Gambar')+'<button class="btn g" data-act="swapImg">Ganti gambar</button>'+r('r','Sudut membulat',0,50,.5,0);
+  if(e.type==='image')x+=h('Gambar')+'<button class="btn g" data-act="swapImg">Ganti gambar</button>'+r('r','Sudut membulat',0,50,.5,0)+h('Pudar tepi (faded)')+r('fT','Pudar atas (%)',0,50,1,0)+r('fB','Pudar bawah (%)',0,50,1,0)+r('fL','Pudar kiri (%)',0,50,1,0)+r('fR','Pudar kanan (%)',0,50,1,0)+'<div class="flex gap-2"><button class="btn g" data-act="fadeimg">Pudar semua sisi</button><button class="btn g" data-act="fadeimgx">Tanpa pudar</button></div>';
   if(e.type==='video')x+=h('Video YouTube')+'<button class="btn g" data-act="swapVid">Ganti link</button>'+sel('ar',[['16/9','16:9 (landscape)'],['9/16','9:16 (Shorts)'],['4/3','4:3'],['1/1','1:1']])+r('r','Sudut membulat',0,10,.5,0)+ck('loop','Ulangi (loop)')+ck('ap','Autoplay (tanpa suara)');
   if(e.type!=='image'&&e.type!=='video'){x+=h('Warna & Gradasi')+(e.grad?cn('color','Warna 1','n1'):c('color','Warna'))+ck('grad','Gunakan gradasi');
     if(e.grad)x+=cn('color2','Warna 2','n2','#1da1f2')+ck('g3','Tambah warna ke-3')+(e.g3?cn('color3','Warna 3','n3'):'')+sel('gt',[['linear','Gradasi linear'],['radial','Gradasi radial (lingkaran)']])+(e.gt==='radial'?'':r('ang','Sudut gradasi',0,360,1,90))+r('a1','Opacity warna 1',0,1,.05,1)+r('a2','Opacity warna 2',0,1,.05,1)+(e.g3?r('a3','Opacity warna 3',0,1,.05,1):'')+'<button class="btn g" data-act="fade">Preset fade putih → transparan</button>'+`<div class="flex gap-2 pt-1">${PRE.map((q,i)=>`<button data-act="preset" data-i="${i}" title="Preset ${i+1}" class="w-7 h-7 rounded-full border border-white shadow" style="background:linear-gradient(135deg,${q[0]},${q[1]})"></button>`).join('')}</div>`}
-  x+=h('Posisi & Tampilan')+r('x','Posisi X',0,100,.1)+r('y','Posisi Y',0,200,.1)+'<div class="flex gap-1">'+[['l','⇤ Kiri'],['c','↔ Tengah'],['r','Kanan ⇥']].map(([v,t])=>`<button class="btn g" style="padding:4px 10px" data-act="alg" data-v="${v}">${t}</button>`).join('')+'</div>'+r('w','Lebar',2,100,.5)+r('rotate','Putar',-180,180,1,0)+'<div class="flex flex-wrap gap-1">'+[0,45,90,180].map(v=>`<button class="btn g" style="padding:4px 10px" data-act="rot" data-v="${v}">${v}°</button>`).join('')+'<button class="btn g" style="padding:4px 10px" data-act="flip" data-ax="x">⇋ Flip H</button><button class="btn g" style="padding:4px 10px" data-act="flip" data-ax="y">⇅ Flip V</button></div>'+r('opacity','Opacity',0,1,.05,1);
+  x+=h('Posisi & Tampilan')+r('x','Posisi X',0,100,.1)+r('y','Posisi Y',0,200,.1)+'<div class="flex gap-1">'+[['l','⇤ Kiri'],['c','↔ Tengah'],['r','Kanan ⇥']].map(([v,t])=>`<button class="btn g" style="padding:4px 10px" data-act="alg" data-v="${v}">${t}</button>`).join('')+'</div><div class="flex gap-1">'+[['t','⤒ Atas'],['m','↕ Tengah'],['b','Bawah ⤓']].map(([v,t])=>`<button class="btn g" style="padding:4px 10px" data-act="alv" data-v="${v}">${t}</button>`).join('')+'</div>'+r('w','Lebar',2,100,.5)+r('rotate','Putar',-180,180,1,0)+'<div class="flex flex-wrap gap-1">'+[0,45,90,180].map(v=>`<button class="btn g" style="padding:4px 10px" data-act="rot" data-v="${v}">${v}°</button>`).join('')+'<button class="btn g" style="padding:4px 10px" data-act="flip" data-ax="x">⇋ Flip H</button><button class="btn g" style="padding:4px 10px" data-act="flip" data-ax="y">⇅ Flip V</button></div>'+r('opacity','Opacity',0,1,.05,1);
   x+=h('Glow / Shadow')+ck('sh','Aktifkan');
   if(e.sh)x+=`<div class="flex gap-2"><button class="btn g" data-act="shp" data-t="glow">Preset Glow</button><button class="btn g" data-act="shp" data-t="shadow">Preset Shadow</button></div>${c('shC','Warna','#1da1f2')}${r('shA','Intensitas',0,1,.05,.8)}${r('shB','Blur',0,6,.1,1)}${r('shX','Geser X',-4,4,.1,0)}${r('shY','Geser Y',-4,4,.1,0)}${r('shS','Kekuatan (lapis)',1,4,1,1)}`;
-  x+=`<div class="flex gap-2 pt-2"><button class="btn g" data-act="front">▲ Depan</button><button class="btn g" data-act="back">▼ Belakang</button><button class="btn g" data-act="delEl">Hapus</button></div>`;
+  x+=`<div class="flex gap-2 pt-2"><button class="btn g" data-act="front">▲ Depan</button><button class="btn g" data-act="back">▼ Belakang</button><button class="btn g" data-act="delEl">Hapus</button></div><div class="flex gap-2"><button class="btn g" data-act="copy">⧉ Salin</button><button class="btn g" data-act="dup">Duplikat</button></div>`;
   p.innerHTML=x;
 }
 $('#panel').addEventListener('input',ev=>{const t=ev.target;
@@ -220,7 +223,7 @@ $('#panel').addEventListener('input',ev=>{const t=ev.target;
   const k=t.dataset.k,e=selEl();if(!k||!e)return;
   e[k]=t.type==='checkbox'?t.checked:(t.type==='range'||t.type==='number')?+t.value:t.value;
   if(k==='w'||k==='x'){e.w=Math.min(e.w,100);e.x=Math.max(0,Math.min(e.x,100-e.w));if(k==='x')t.value=e.x;else{const xi=$('#panel [data-k=x]');if(xi)xi.value=e.x}}
-  const n=document.querySelector(`[data-id="${e.id}"]`);if(n)n.outerHTML=elHTML(e);if(t.type==='checkbox'||k==='tfx')panel();fitStage()});
+  const n=document.querySelector(`[data-id="${e.id}"]`);if(n)n.outerHTML=elHTML(e);if(k==='va'&&!e.th){e.th=20;const n2=document.querySelector(`[data-id="${e.id}"]`);if(n2)n2.outerHTML=elHTML(e)}if(t.type==='checkbox'||k==='tfx'||k==='va')panel();fitStage()});
 document.addEventListener('pointerdown',ev=>{
   const st=S.edit&&ev.target.closest('.stage');if(!st)return;const n0=ev.target.closest('.el');
   if(!n0){S.sel=null;refresh();return}
@@ -249,6 +252,17 @@ function cropIcon(file){return new Promise(async res=>{
   $('#cs').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=400;c.getContext('2d').drawImage(bmp,-ox/s,-oy/s,F/s,F/s,0,0,400,400);c.toBlob(b=>done(b),'image/webp',.92)};
 })}
 function login(){$('#modal').innerHTML=`<div class="fixed inset-0 z-[90] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center fi" id="mb"><div class="bg-white rounded-3xl p-7 w-80 space-y-4 shadow-2xl"><h3 class="gt text-2xl font-semibold">Login Admin</h3><input id="pw" type="password" placeholder="Password" class="w-full"><button class="btn w-full" data-act="doLogin">Masuk</button></div></div>`;$('#pw').focus();$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')act('doLogin',{})})}
+const clipGet=()=>{try{return JSON.parse(localStorage.getItem('fgo-clip')||'null')||S.clip||[]}catch{return S.clip||[]}};
+const clipSet=l=>{S.clip=l;try{localStorage.setItem('fgo-clip',JSON.stringify(l))}catch{}};
+function pasteEls(list){
+  if(!list.length||!S.els)return toast('Belum ada objek yang disalin');let last;
+  list.forEach(o=>{const n=JSON.parse(JSON.stringify(o));n.id=uid();delete n.role;
+    if(S.els.some(x=>Math.abs(x.x-n.x)<1&&Math.abs(x.y-n.y)<1)){n.x+=3;n.y+=3}fixEl(n);S.els.push(n);last=n});
+  S.sel=last.id;refresh();toast(`${list.length} objek ditempel — jangan lupa Simpan`);
+}
+addEventListener('keydown',ev=>{if(!(ev.ctrlKey||ev.metaKey)||!S.edit||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  const k=ev.key.toLowerCase();
+  if(k==='c'&&selEl()){ev.preventDefault();act('copy',{})}else if(k==='v'&&S.els){ev.preventDefault();act('paste',{})}else if(k==='d'&&selEl()){ev.preventDefault();act('dup',{})}});
 async function act(a,d){
   const P=S.site.projects,pr=P.find(p=>p.id===d.pid),e=selEl();
   if(a==='sb'){const o=document.body.classList.toggle('sbOff');if(!isMob())localStorage.setItem('fgo-sb',o?'1':'0');return}
@@ -265,6 +279,10 @@ async function act(a,d){
   if(a==='bgpre'){bgHold().bg={...BG0,...BGP[+d.i][1]};applyBg();return panel()}
   if(a==='bgreset'){delete bgHold().bg;applyBg();return panel()}
   if(a==='bgall'){S.site.bg={...bgEff()};delete S.site.home.bg;S.site.projects.forEach(p=>['characters','crew'].forEach(k=>p[k].forEach(i=>delete i.bg)));S.bgT='site';applyBg();toast('Diterapkan ke semua halaman');return panel()}
+  if(a==='alv'&&e){const nd=document.querySelector(`[data-id="${e.id}"]`),st=nd?.closest('.stage');if(!st)return;const W=st.getBoundingClientRect().width,h=nd.offsetHeight/W*100;
+    e.y=Math.max(0,+(d.v==='t'?0:d.v==='b'?(125-h)/1.25:(125-h)/2.5).toFixed(2));return refresh()}
+  if(a==='fadeimg'&&e){Object.assign(e,{fT:20,fB:20,fL:20,fR:20});return refresh()}
+  if(a==='fadeimgx'&&e){Object.assign(e,{fT:0,fB:0,fL:0,fR:0});return refresh()}
   if(a==='alg'&&e){e.x=d.v==='l'?0:d.v==='r'?100-e.w:+((100-e.w)/2).toFixed(2);return refresh()}
   if(a==='login')return login();
   if(a==='logout'){S.token='';S.edit=false;localStorage.removeItem('fgo-token');location.hash='#/home';return render()}
@@ -273,6 +291,10 @@ async function act(a,d){
   if(a==='edit'){S.edit=true;return render(false)}
   if(a==='done'){S.edit=false;S.sel=null;return render(false)}
   if(a==='save')return save();
+  if(a==='copy'&&e){clipSet([JSON.parse(JSON.stringify(e))]);return toast('Disalin — buka halaman lain, masuk Edit, lalu klik 📋 Tempel')}
+  if(a==='copyall'&&S.els){clipSet(JSON.parse(JSON.stringify(S.els)));return toast(`${S.els.length} objek disalin`)}
+  if(a==='paste')return pasteEls(clipGet());
+  if(a==='dup'&&e)return pasteEls([e]);
   if(a==='rot'&&e){e.rotate=+d.v;return refresh()}
   if(a==='flip'&&e){const k='f'+d.ax;e[k]=!e[k];return refresh()}
   if(a==='preset'&&e){[e.color,e.color2]=PRE[+d.i];e.grad=true;e.a1=e.a2=1;e.n1=e.n2=e.n3=false;return refresh()}
