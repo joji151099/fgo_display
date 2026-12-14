@@ -44,20 +44,20 @@ function side(r){
   P.forEach(p=>{const on=r.page==='p'&&r.pid===p.id;n+=a(`#/p/${p.id}/characters`,esc(p.title),1,on);
     if(on)n+=[['characters','Characters'],['crew','Crew'],['gallery','Gallery']].map(([k,t])=>a(`#/p/${p.id}/${k}`,t,2,(r.sec||'characters')===k)).join('')});
   if(admin())n+=a('#/setup','Page Setup',0,r.page==='setup');
-  const logo=S.site.logo?`<img src="${esc(S.site.logo)}" class="h-12 object-contain">`:`<b style="font-family:serif;font-size:15px;color:#000">${esc(S.site.name)}</b>`;
+  const logo=S.site.logo?`<img src="${esc(S.site.logo)}" class="h-12 object-contain">`:`<b class="gt" style="font-family:Poppins,sans-serif;font-size:16px;font-weight:600">${esc(S.site.name)}</b>`;
   return`<aside class="fixed left-0 top-0 h-full w-[295px] bg-white z-30 flex flex-col"><div class="p-5 h-24">${logo}</div><nav class="mt-4 flex-1 overflow-auto">${n}</nav>
-  <div class="pb-6 text-center"><a href="#" data-act="${admin()?'logout':'login'}" class="nv" style="font-size:26px;display:inline-block">${admin()?'Logout':'Login'}</a></div></aside>
+  <div class="pb-6 text-center"><a href="#" data-act="${admin()?'logout':'login'}" class="btn" style="display:inline-block;padding:10px 32px">${admin()?'Logout':'Login'}</a></div></aside>
   <button id="burger" class="md:hidden fixed top-3 left-3 z-20 btn" data-act="burger">☰</button>`;
 }
-function projectsV(){return`<div class="p-8 md:p-12"><h1 class="text-5xl text-center mb-10">Projects</h1><div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">${S.site.projects.map((p,i)=>`<a href="#/p/${p.id}/characters" class="fi block rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-2 transition duration-500" style="animation-delay:${i*100}ms"><div class="aspect-[4/3] bg-gradient-to-br from-[#0050c8] to-[#1da1f2]">${p.cover?`<img src="${esc(p.cover)}" class="w-full h-full object-cover">`:''}</div><div class="p-4 text-2xl">${esc(p.title)}</div></a>`).join('')||'<p class="text-center">Belum ada project.</p>'}</div></div>`}
+function projectsV(){return`<div class="p-8 md:p-12"><h1 class="gt text-4xl md:text-5xl font-semibold text-center mb-10">Projects</h1><div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">${S.site.projects.map((p,i)=>`<a href="#/p/${p.id}/characters" class="fi block rounded-3xl overflow-hidden bg-white border border-sky-100 shadow-lg shadow-sky-100 hover:shadow-2xl hover:shadow-sky-200 hover:-translate-y-2 transition duration-500" style="animation-delay:${i*100}ms"><div class="aspect-[4/3] bg-gradient-to-br from-[#0050c8] to-[#1da1f2]">${p.cover?`<img src="${esc(p.cover)}" class="w-full h-full object-cover">`:''}</div><div class="p-4 text-lg font-semibold">${esc(p.title)}</div></a>`).join('')||'<p class="text-center">Belum ada project.</p>'}</div></div>`}
 function projectV(r){
   const p=S.site.projects.find(x=>x.id===r.pid),sec=r.sec||'characters';
-  if(sec==='gallery')return`<div class="p-6 md:p-10"><h2 class="text-center text-5xl mb-8">${esc(p.title)}</h2>${admin()?`<div class="mb-4 flex gap-2"><button class="btn" data-act="addPhotos" data-pid="${p.id}">+ Tambah Foto</button></div>`:''}<div class="columns-2 md:columns-3 gap-4">${p.gallery.map((u,i)=>`<div class="relative mb-4 break-inside-avoid fi" style="animation-delay:${i*60}ms"><img src="${esc(u)}" data-lb="${esc(u)}" class="w-full rounded-lg cursor-zoom-in transition duration-500 hover:scale-[1.02] hover:shadow-xl">${admin()?`<button class="btn absolute top-2 right-2" data-act="delPhoto" data-pid="${p.id}" data-i="${i}">×</button>`:''}</div>`).join('')}</div>${p.gallery.length?'':'<p class="text-center">Belum ada foto.</p>'}</div>`;
+  if(sec==='gallery')return`<div class="p-6 md:p-10"><h2 class="gt text-center text-4xl md:text-5xl font-semibold mb-8">${esc(p.title)}</h2>${admin()?`<div class="mb-4 flex gap-2"><button class="btn" data-act="addPhotos" data-pid="${p.id}">+ Tambah Foto</button></div>`:''}<div class="columns-2 md:columns-3 gap-4">${p.gallery.map((u,i)=>`<div class="relative mb-4 break-inside-avoid fi" style="animation-delay:${i*60}ms"><img src="${esc(u)}" data-lb="${esc(u)}" class="w-full rounded-2xl shadow-md cursor-zoom-in transition duration-500 hover:scale-[1.02] hover:shadow-xl">${admin()?`<button class="btn absolute top-2 right-2" data-act="delPhoto" data-pid="${p.id}" data-i="${i}">×</button>`:''}</div>`).join('')}</div>${p.gallery.length?'':'<p class="text-center">Belum ada foto.</p>'}</div>`;
   const items=p[sec],cur=items.find(i=>i.id===r.iid)||items[0];S.item=cur;S.els=cur?.elements||null;S.items=items;
   const dias=items.map(i=>`<a href="#/p/${p.id}/${sec}/${i.id}" class="dia ${i===cur?'on':''}"><div class="o"></div><img class="i" src="${esc(i.icon||PH)}"></div></a>`.replace('</div></a>','</a>')).join('');
   return`<div class="flex gap-2 p-3 md:p-6"><div class="flex flex-col gap-4 pt-10 w-[110px] items-center flex-none">${dias}${S.edit?`<button class="btn" data-act="addItem" data-pid="${p.id}" data-sec="${sec}">＋</button>`:''}</div><div class="flex-1 min-w-0">${cur?stage(cur.elements):'<p class="p-10 text-center">Belum ada data.</p>'}</div></div>`;
 }
-function setupV(){const s=S.site;return`<div class="p-8 md:p-12 max-w-3xl space-y-4"><h1 class="text-4xl">Page Setup</h1>
+function setupV(){const s=S.site;return`<div class="p-8 md:p-12 max-w-3xl space-y-4"><h1 class="gt text-4xl font-semibold">Page Setup</h1>
 <label class="block">Nama situs<input data-set="name" value="${esc(s.name)}" class="w-full"></label>
 <label class="block">Teks splash<input data-set="splash.text" value="${esc(s.splash.text)}" class="w-full"></label>
 <div class="flex gap-2"><button class="btn g" data-act="upLogo">Upload logo header</button><button class="btn g" data-act="upSplash">Upload logo splash</button></div>
@@ -70,14 +70,14 @@ function render(anim=true){
   if(r.page==='projects')v=projectsV();else if(r.page==='setup')v=setupV();
   else if(r.page==='p'&&S.site.projects.find(x=>x.id===r.pid))v=projectV(r);
   else{S.els=S.site.home.elements;v=`<div class="p-3 md:p-8">${stage(S.els)}</div>`}
-  let bar='';if(S.els&&admin())bar=S.edit?`<div class="fixed top-3 right-3 z-50 flex flex-wrap gap-2 justify-end bg-white/90 p-2 rounded-xl shadow-lg"><button class="btn g" data-act="addText">+ Teks</button><button class="btn g" data-act="addImg">+ Gambar</button><button class="btn g" data-act="addShape">+ Garis/Gradasi</button>${S.item?'<button class="btn g" data-act="icon">Ganti Icon</button><button class="btn g" data-act="delItem">Hapus Item</button>':''}<button class="btn" data-act="save">Simpan</button><button class="btn" data-act="done">Selesai</button></div>`:`<button class="btn fixed bottom-5 right-5 z-40 shadow-lg" data-act="edit">✎ Edit Halaman</button>`;
+  let bar='';if(S.els&&admin())bar=S.edit?`<div class="fixed top-3 right-3 z-50 flex flex-wrap gap-2 justify-end bg-white/80 backdrop-blur p-2 rounded-2xl shadow-lg border border-sky-100"><button class="btn g" data-act="addText">+ Teks</button><button class="btn g" data-act="addImg">+ Gambar</button><button class="btn g" data-act="addShape">+ Garis/Gradasi</button>${S.item?'<button class="btn g" data-act="icon">Ganti Icon</button><button class="btn g" data-act="delItem">Hapus Item</button>':''}<button class="btn" data-act="save">Simpan</button><button class="btn" data-act="done">Selesai</button></div>`:`<button class="btn fixed bottom-5 right-5 z-40 shadow-lg" data-act="edit">✎ Edit Halaman</button>`;
   $('#app').innerHTML=side(r)+`<main class="md:ml-[295px] min-h-screen ${anim?'pg':''}">${v}</main>`+bar;panel();
 }
 const selEl=()=>S.edit&&S.els?.find(x=>x.id===S.sel);
 function refresh(){const st=$('.stage');if(st)st.innerHTML=S.els.map(e=>elHTML(e)).join('');panel()}
 function panel(){
   const e=selEl(),p=$('#panel');if(!e){p.className='hidden';return}
-  p.className='fixed right-3 bottom-3 z-50 w-72 max-h-[62vh] overflow-auto bg-white rounded-xl p-4 text-sm space-y-2 shadow-2xl fi';
+  p.className='fixed right-3 bottom-3 z-50 w-72 max-h-[62vh] overflow-auto bg-white rounded-2xl border border-sky-100 p-4 text-sm space-y-2 shadow-2xl fi';
   const r=(k,l,a,b,s)=>`<label class="block">${l}<input data-k="${k}" type="range" min="${a}" max="${b}" step="${s}" value="${e[k]}" class="w-full"></label>`;
   const c=(k,l)=>`<label class="flex items-center gap-2">${l}<input data-k="${k}" type="color" value="${e[k]||'#ffffff'}"></label>`;
   const sel=(k,o)=>`<select data-k="${k}" class="w-full">${o.map(f=>`<option ${f===e[k]?'selected':''}>${f}</option>`).join('')}</select>`;
@@ -99,7 +99,7 @@ document.addEventListener('pointerdown',ev=>{
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up);
 });
 addEventListener('keydown',e=>{if(e.key==='Delete'&&selEl()&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))act('delEl',{})});
-function login(){$('#modal').innerHTML=`<div class="fixed inset-0 z-[90] bg-black/40 flex items-center justify-center fi" id="mb"><div class="bg-white rounded-2xl p-6 w-80 space-y-3 shadow-2xl"><h3 class="text-2xl">Login Admin</h3><input id="pw" type="password" placeholder="Password" class="w-full"><button class="btn w-full" data-act="doLogin">Masuk</button></div></div>`;$('#pw').focus();$('#pw').onkeydown=e=>e.key==='Enter'&&act('doLogin',{})}
+function login(){$('#modal').innerHTML=`<div class="fixed inset-0 z-[90] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center fi" id="mb"><div class="bg-white rounded-3xl p-7 w-80 space-y-4 shadow-2xl"><h3 class="gt text-2xl font-semibold">Login Admin</h3><input id="pw" type="password" placeholder="Password" class="w-full"><button class="btn w-full" data-act="doLogin">Masuk</button></div></div>`;$('#pw').focus();$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')act('doLogin',{})})}
 async function act(a,d){
   const P=S.site.projects,pr=P.find(p=>p.id===d.pid),e=selEl();
   if(a==='burger')return $('aside').classList.toggle('open');
@@ -137,6 +137,6 @@ document.addEventListener('input',ev=>{const t=ev.target;
 addEventListener('hashchange',()=>{S.edit=false;S.sel=null;render();scrollTo(0,0)});
 (async()=>{
   const t0=Date.now();S.site=await load();if(S.token&&!admin())S.token='';
-  const sp=S.site.splash;$('#splash').innerHTML=`${sp.logo?`<img src="${esc(sp.logo)}" class="h-40 object-contain">`:''}<b style="font-family:serif;font-size:22px;color:#000;text-align:center">${esc(sp.text)}</b>`;
+  const sp=S.site.splash;$('#splash').innerHTML=`${sp.logo?`<img src="${esc(sp.logo)}" class="h-40 object-contain">`:''}<b class="gt" style="font-family:Poppins,sans-serif;font-weight:600;font-size:24px;text-align:center">${esc(sp.text)}</b><div class="sbar"></div>`;
   render();await new Promise(r=>setTimeout(r,Math.max(0,1800-(Date.now()-t0))));$('#splash').classList.add('out');
 })();
