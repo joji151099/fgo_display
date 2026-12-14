@@ -456,15 +456,16 @@ addEventListener('hashchange',()=>{
   if(same){$('main')?.classList.add('leaving');tm=setTimeout(()=>render(false),170)}
   else{render();scrollTo(0,0)}
 });
+const vhStable=()=>{if(vhStable.w!==innerWidth){vhStable.w=innerWidth;vhStable.v=innerHeight}return vhStable.v};
 function fitMobile(){document.querySelectorAll('.mst').forEach(m=>{
   m.style.height='';m.style.width='';
   const W=m.clientWidth,inn=m.firstElementChild;let b=0;
   inn.querySelectorAll('.el').forEach(el=>{if(el.querySelector('img'))b=Math.max(b,inn.offsetTop+el.offsetTop+el.offsetHeight)});
   if(!b)return;b+=8;
-  const maxH=Math.max(220,innerHeight*.46);
+  const maxH=Math.max(260,Math.min(vhStable()*.55,W*1.25));
   if(b>maxH){m.style.width=W*maxH/b+'px';m.style.height=Math.ceil(maxH)+'px'}else m.style.height=Math.ceil(b)+'px';
 })}
-addEventListener('resize',()=>{fitMobile();fitStage()});
+let _rw=innerWidth;addEventListener('resize',()=>{if(innerWidth===_rw)return;_rw=innerWidth;fitMobile();fitStage()});
 document.addEventListener('load',e=>{if(e.target.tagName==='IMG'){if(e.target.closest('.mst'))fitMobile();else fitStage()}},true);
 (async()=>{
   const t0=Date.now();S.site=await load();if(S.token&&!admin())S.token='';
