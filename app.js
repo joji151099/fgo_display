@@ -55,7 +55,7 @@ function projectV(r){
   if(sec==='gallery')return`<div class="p-6 md:p-10"><h2 class="gt text-center text-4xl md:text-5xl font-semibold mb-8">${esc(p.title)}</h2>${admin()?`<div class="mb-4 flex gap-2"><button class="btn" data-act="addPhotos" data-pid="${p.id}">+ Tambah Foto</button></div>`:''}<div class="columns-2 md:columns-3 gap-4">${p.gallery.map((u,i)=>`<div class="relative mb-4 break-inside-avoid fi" style="animation-delay:${i*60}ms"><img src="${esc(u)}" data-lb="${esc(u)}" class="w-full rounded-2xl shadow-md cursor-zoom-in transition duration-500 hover:scale-[1.02] hover:shadow-xl">${admin()?`<button class="btn absolute top-2 right-2" data-act="delPhoto" data-pid="${p.id}" data-i="${i}">×</button>`:''}</div>`).join('')}</div>${p.gallery.length?'':'<p class="text-center">Belum ada foto.</p>'}</div>`;
   const items=p[sec],cur=items.find(i=>i.id===r.iid)||items[0];S.item=cur;S.els=cur?.elements||null;S.items=items;
   const dias=items.map(i=>`<a href="#/p/${p.id}/${sec}/${i.id}" class="dia ${i===cur?'on':''}"><div class="o"></div><img class="i" src="${esc(i.icon||PH)}"></div></a>`.replace('</div></a>','</a>')).join('');
-  return`<div class="flex gap-2 p-3 md:p-6"><div class="flex flex-col gap-4 pt-10 w-[110px] items-center flex-none">${dias}${S.edit?`<button class="btn" data-act="addItem" data-pid="${p.id}" data-sec="${sec}">＋</button>`:''}</div><div class="flex-1 min-w-0">${cur?stage(cur.elements):'<p class="p-10 text-center">Belum ada data.</p>'}</div></div>`;
+  return`<div class="flex gap-2 p-3 md:p-6"><div class="flex flex-col gap-4 pt-10 w-[110px] items-center flex-none">${dias}${admin()?`<button class="btn" data-act="addItem" data-pid="${p.id}" data-sec="${sec}" title="Tambah">＋</button>`:''}</div><div class="flex-1 min-w-0">${cur?stage(cur.elements):`<p class="p-10 text-center">Belum ada data.${admin()?' Klik ＋ untuk menambah.':''}</p>`}</div></div>`;
 }
 function setupV(){const s=S.site;return`<div class="p-8 md:p-12 max-w-3xl space-y-4"><h1 class="gt text-4xl font-semibold">Page Setup</h1>
 <label class="block">Nama situs<input data-set="name" value="${esc(s.name)}" class="w-full"></label>
@@ -64,13 +64,19 @@ function setupV(){const s=S.site;return`<div class="p-8 md:p-12 max-w-3xl space-
 <h2 class="text-2xl pt-4">Projects</h2>${s.projects.map(p=>`<div class="flex gap-2 items-center"><input data-pt="${p.id}" value="${esc(p.title)}" class="flex-1"><button class="btn g" data-act="cover" data-pid="${p.id}">Cover</button><button class="btn g" data-act="delProject" data-pid="${p.id}">Hapus</button></div>`).join('')}
 <div class="flex gap-2 pt-2"><button class="btn" data-act="addProject">+ Project</button><button class="btn" data-act="save">Simpan</button></div></div>`}
 function render(anim=true){
-  const r=route();S.els=null;S.item=null;
+  const r=route();S.els=null;S.item=null;S.items=null;
   if(r.page==='setup'&&!admin()){location.hash='#/home';return}
   let v;
   if(r.page==='projects')v=projectsV();else if(r.page==='setup')v=setupV();
   else if(r.page==='p'&&S.site.projects.find(x=>x.id===r.pid))v=projectV(r);
   else{S.els=S.site.home.elements;v=`<div class="p-3 md:p-8">${stage(S.els)}</div>`}
-  let bar='';if(S.els&&admin())bar=S.edit?`<div class="fixed top-3 right-3 z-50 flex flex-wrap gap-2 justify-end bg-white/80 backdrop-blur p-2 rounded-2xl shadow-lg border border-sky-100"><button class="btn g" data-act="addText">+ Teks</button><button class="btn g" data-act="addImg">+ Gambar</button><button class="btn g" data-act="addShape">+ Garis/Gradasi</button>${S.item?'<button class="btn g" data-act="icon">Ganti Icon</button><button class="btn g" data-act="delItem">Hapus Item</button>':''}<button class="btn" data-act="save">Simpan</button><button class="btn" data-act="done">Selesai</button></div>`:`<button class="btn fixed bottom-5 right-5 z-40 shadow-lg" data-act="edit">✎ Edit Halaman</button>`;
+  let bar='';
+  if(admin()&&(S.els||S.items)){
+    const sec=r.sec||'characters',lbl=sec==='crew'?'Crew':'Karakter',
+    addI=S.items?`<button class="btn g" data-act="addItem" data-pid="${r.pid}" data-sec="${sec}">＋ ${lbl}</button>`:'';
+    bar=S.edit?`<div class="fixed top-3 right-3 z-50 flex flex-wrap gap-2 justify-end bg-white/80 backdrop-blur p-2 rounded-2xl shadow-lg border border-sky-100 max-w-[calc(100vw-1.5rem)]">${S.els?'<button class="btn g" data-act="addText">+ Teks</button><button class="btn g" data-act="addImg">+ Gambar</button><button class="btn g" data-act="addShape">+ Garis/Gradasi</button>':''}${addI}${S.item?'<button class="btn g" data-act="icon">Ganti Icon</button><button class="btn g" data-act="mv" data-dir="-1">↑</button><button class="btn g" data-act="mv" data-dir="1">↓</button><button class="btn g" data-act="delItem">Hapus Item</button>':''}<button class="btn" data-act="save">Simpan</button><button class="btn" data-act="done">Selesai</button></div>`
+    :`<div class="fixed bottom-5 right-5 z-40 flex gap-2">${addI}${S.els?'<button class="btn" data-act="edit">✎ Edit Halaman</button>':''}</div>`;
+  }
   $('#app').innerHTML=side(r)+`<main class="md:ml-[295px] min-h-screen ${anim?'pg':''}">${v}</main>`+bar;panel();
 }
 const selEl=()=>S.edit&&S.els?.find(x=>x.id===S.sel);
@@ -118,8 +124,9 @@ async function act(a,d){
   if(a==='front'&&e){e.z++;return refresh()}if(a==='back'&&e){e.z=Math.max(1,e.z-1);return refresh()}
   if(a==='delEl'&&e){S.els.splice(S.els.indexOf(e),1);S.sel=null;return refresh()}
   if(a==='icon'){const[f]=await pick();if(!f)return;const u=await upload(f,400);if(u){S.item.icon=u;render(false)}return}
-  if(a==='delItem'){if(!confirm('Hapus item ini?'))return;const r=route(),l=S.items;l.splice(l.indexOf(S.item),1);location.hash=`#/p/${r.pid}/${r.sec||'characters'}`;return render(false)}
-  if(a==='addItem'){const it={id:uid(),icon:'',elements:tpl(pr.title,'Nama','Cosplayer')};pr[d.sec].push(it);location.hash=`#/p/${pr.id}/${d.sec}/${it.id}`;return}
+  if(a==='delItem'){if(!confirm('Hapus item ini?'))return;const r=route(),l=S.items;l.splice(l.indexOf(S.item),1);location.hash=`#/p/${r.pid}/${r.sec||'characters'}`;save();return render(false)}
+  if(a==='mv'){const l=S.items,i=l.indexOf(S.item),j=i+ +d.dir;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];render(false);return save()}
+  if(a==='addItem'){const it={id:uid(),icon:'',elements:tpl(pr.title,'Nama','Cosplayer')};pr[d.sec].push(it);S.edit=true;save();location.hash=`#/p/${pr.id}/${d.sec}/${it.id}`;return}
   if(a==='addPhotos'){for(const f of await pick(true)){const u=await upload(f);if(u)pr.gallery.push(u)}render(false);return save()}
   if(a==='delPhoto'){pr.gallery.splice(+d.i,1);render(false);return save()}
   if(a==='upLogo'||a==='upSplash'){const[f]=await pick();if(!f)return;const u=await upload(f,800);if(u){a==='upLogo'?S.site.logo=u:S.site.splash.logo=u;render(false);save()}return}
@@ -134,7 +141,8 @@ document.addEventListener('click',ev=>{
 document.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.set){const k=t.dataset.set.split('.');k.length>1?S.site[k[0]][k[1]]=t.value:S.site[k[0]]=t.value}
   if(t.dataset.pt)S.site.projects.find(p=>p.id===t.dataset.pt).title=t.value});
-addEventListener('hashchange',()=>{S.edit=false;S.sel=null;render();scrollTo(0,0)});
+const rk=()=>{const r=route();return r.page==='p'&&r.sec!=='gallery'?r.pid+'/'+(r.sec||'characters'):r.page};let prev=rk();
+addEventListener('hashchange',()=>{const k=rk();if(k!==prev)S.edit=false;prev=k;S.sel=null;render();scrollTo(0,0)});
 (async()=>{
   const t0=Date.now();S.site=await load();if(S.token&&!admin())S.token='';
   const sp=S.site.splash;$('#splash').innerHTML=`${sp.logo?`<img src="${esc(sp.logo)}" class="h-40 object-contain">`:''}<b class="gt" style="font-family:Poppins,sans-serif;font-weight:600;font-size:24px;text-align:center">${esc(sp.text)}</b><div class="sbar"></div>`;
