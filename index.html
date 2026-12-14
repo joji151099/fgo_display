@@ -1,4 +1,5 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("fgo-theme")==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 <title>Fate/Grand Order Kalimantan Selatan</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;600&family=Playfair+Display&family=Cinzel&family=Bebas+Neue&family=Pacifico&display=swap" rel="stylesheet">
@@ -89,7 +90,75 @@ body.sbOff #mini{opacity:1;visibility:visible;scale:1;transition-delay:.2s}
  #foot{left:295px;transition:left .55s cubic-bezier(.2,.8,.2,1)}body.sbOff #foot{left:0}}
 .mrw{position:relative;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .mrw.dragging{z-index:10;box-shadow:0 14px 30px -12px rgba(0,80,200,.45)}
+
+/* ===== FULL-BLEED + ICON RAIL + GLOW ===== */
+:root{--fade:255,255,255;--rail:176px}
+.pv0{padding:0}
+.pv{position:relative}
+.dia{filter:drop-shadow(0 0 6px rgba(29,161,242,.22))}
+.dia.on{filter:drop-shadow(0 0 9px rgba(29,161,242,.85)) drop-shadow(0 0 22px rgba(29,161,242,.5))}
+.dia:hover:not(.on){filter:drop-shadow(0 0 10px rgba(29,161,242,.55))}
+@media(min-width:768px){
+ .pv{--sbw:295px;display:block;padding:0}
+ body.sbOff .pv{--sbw:0px}
+ /* gradasi putih di sisi kiri layar (tidak menghalangi klik) */
+ .pv::before{content:"";position:fixed;left:var(--sbw);top:0;bottom:0;width:250px;z-index:25;pointer-events:none;
+  background:linear-gradient(to right,rgba(var(--fade),.97) 0,rgba(var(--fade),.82) 38%,rgba(var(--fade),.35) 74%,rgba(var(--fade),0) 100%);
+  transition:left .55s cubic-bezier(.2,.8,.2,1)}
+ /* rail icon mengambang; padding disediakan agar glow tidak terpotong overflow */
+ .pv>.diacol{position:fixed;left:var(--sbw);top:0;bottom:0;width:var(--rail);max-height:none;align-self:auto;z-index:26;
+  padding:84px 36px 110px;overflow-x:hidden;overflow-y:auto;pointer-events:none;transition:left .55s cubic-bezier(.2,.8,.2,1)}
+ .pv>.diacol>*{pointer-events:auto}
+}
+@media(max-width:767px){
+ .pv{display:flex;flex-direction:row-reverse;gap:.25rem;padding:.5rem}
+ .pv>.diacol{width:84px;padding:12px 14px;max-height:calc(100dvh - 88px)}
+ .pv>div:not(.diacol){flex:1;min-width:0}
+}
+
+/* ===== TOGGLE TERANG/GELAP ===== */
+#themeBtn{position:fixed;right:20px;bottom:76px;z-index:40;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+ color:var(--b1);background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border:1px solid #bfe0fb;box-shadow:0 10px 24px -10px rgba(0,80,200,.55);transition:transform .3s,background .3s,color .3s}
+#themeBtn:hover{transform:translateY(-2px) rotate(15deg)}
+#themeBtn:focus-visible{outline:2px solid var(--b2);outline-offset:2px}
+#themeBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#themeBtn .sun{display:none}
+html[data-theme=dark] #themeBtn .sun{display:block}html[data-theme=dark] #themeBtn .moon{display:none}
+
+/* ===== MODE GELAP ===== */
+html[data-theme=dark]{color-scheme:dark;--ink:#dbe9f8;--fade:10,17,27}
+html[data-theme=dark] body::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(10,17,27,.9);pointer-events:none}
+html[data-theme=dark] #bgp{filter:brightness(.5)}
+html[data-theme=dark] #splash{background:radial-gradient(circle at 50% 40%,#13233a,#070d15)}
+html[data-theme=dark] .sbar{background:#1b3148}
+html[data-theme=dark] aside{background:rgba(13,22,34,.86);border-right-color:#1d3249;box-shadow:8px 0 32px -12px rgba(0,0,0,.6)}
+html[data-theme=dark] .nv{color:#8fbfe8}
+html[data-theme=dark] .nv:hover{background:#142a40;color:#bfe0fb}
+html[data-theme=dark] .nv.on{color:#fff}
+html[data-theme=dark] .sbc{background:#142a40;color:#8fbfe8}html[data-theme=dark] .sbc:hover{background:#1b3a58}
+html[data-theme=dark] .sh{color:#8fbfe8}
+html[data-theme=dark] .sep{background:linear-gradient(90deg,transparent,#24405b 25%,#24405b 75%,transparent)}
+html[data-theme=dark] #mini{background:rgba(13,22,34,.86);border-color:#1d3249}
+html[data-theme=dark] .mcard{background:rgba(13,22,34,.55);border-color:rgba(60,100,140,.35);box-shadow:0 18px 50px -24px rgba(0,0,0,.7)}
+html[data-theme=dark] .btn.g{background:#0f1c2b;color:#7cc4ff;border-color:#27455f}
+html[data-theme=dark] .btn.g:hover{background:#16293d}
+html[data-theme=dark] input,html[data-theme=dark] textarea,html[data-theme=dark] select{background:#0f1c2b;border-color:#27455f;color:var(--ink)}
+html[data-theme=dark] input[type=color],html[data-theme=dark] input[type=range]{background:transparent}
+html[data-theme=dark] .dia .i{background:#0f1c2b}
+html[data-theme=dark] .stage.ed{background:rgba(10,17,27,.35);outline-color:#2d6a99}
+html[data-theme=dark] ::selection{background:#1d4a73}
+html[data-theme=dark] #foot .fg{filter:brightness(.1)}
+html[data-theme=dark] #themeBtn{color:#ffd76a;background:rgba(13,22,34,.88);border-color:#27455f;box-shadow:0 10px 24px -10px rgba(0,0,0,.8)}
+/* kelas Tailwind yang dipakai panel, kartu, dan toolbar */
+html[data-theme=dark] .bg-white{background-color:#0f1c2b!important}
+html[data-theme=dark] .bg-white\/80{background-color:rgba(13,22,34,.85)!important}
+html[data-theme=dark] .border-sky-100,html[data-theme=dark] .border-sky-50{border-color:#1d3249!important}
+html[data-theme=dark] .text-slate-500,html[data-theme=dark] .text-slate-600{color:#8aa4bd!important}
+html[data-theme=dark] .text-sky-600{color:#7cc4ff!important}
+html[data-theme=dark] .shadow-sky-100{--tw-shadow-color:rgba(0,0,0,.5)!important}
 </style></head><body>
 <div id="splash"></div><div id="bgp"></div><aside id="aside"></aside><div id="sbk" data-act="sb"></div><button id="mini" data-act="sb" title="Tampilkan menu"></button>
 <div id="app"></div><div id="panel" class="hidden"></div><div id="modal"></div><div id="toast"></div>
-<script src="app.js"></script></body></html>
+<button id="themeBtn" type="button" aria-label="Ganti mode terang/gelap" title="Ganti mode terang/gelap"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+<script src="app.js"></script>
+<script>(function(){var r=document.documentElement,b=document.getElementById("themeBtn");function p(){b.setAttribute("aria-pressed",r.getAttribute("data-theme")==="dark")}p();b.addEventListener("click",function(){var t=r.getAttribute("data-theme")==="dark"?"light":"dark";r.setAttribute("data-theme",t);p();try{localStorage.setItem("fgo-theme",t)}catch(e){}})})()</script></body></html>

@@ -155,7 +155,7 @@ function projectV(r){
   if(sec==='gallery')return`<div class="p-6 md:p-10"><h2 class="gt text-center text-4xl md:text-5xl font-semibold mb-8">${esc(p.title)}</h2>${admin()?`<div class="mb-4 flex gap-2"><button class="btn" data-act="addPhotos" data-pid="${p.id}">+ Tambah Foto</button></div>`:''}<div class="columns-2 md:columns-3 gap-4">${p.gallery.map((u,i)=>`<div class="relative mb-4 break-inside-avoid fi" style="animation-delay:${i*60}ms"><img src="${esc(u)}" data-lb="${esc(u)}" class="w-full rounded-2xl shadow-md cursor-zoom-in transition duration-500 hover:scale-[1.02] hover:shadow-xl">${admin()?`<button class="btn absolute top-2 right-2" data-act="delPhoto" data-pid="${p.id}" data-i="${i}">×</button>`:''}</div>`).join('')}</div>${p.gallery.length?'':'<p class="text-center">Belum ada foto.</p>'}</div>`;
   const items=p[sec],cur=items.find(i=>i.id===r.iid)||items[0];S.item=cur;S.els=cur?.elements||null;S.items=items;
   const dias=items.map(i=>`<a href="#/p/${p.id}/${sec}/${i.id}" class="dia ${i===cur?'on':''} ${admin()?'adm':''}" draggable="false" ${admin()?'title="Tarik untuk mengubah urutan"':''}><div class="o"></div><img class="i" draggable="false" src="${esc(i.icon||PH)}"></div></a>`.replace('</div></a>','</a>')).join('');
-  return`<div class="flex flex-row-reverse md:flex-row gap-2 p-3 md:p-6"><div class="diacol flex flex-col gap-3 md:gap-4 items-center">${dias}${admin()?`<button class="btn" data-act="addItem" data-pid="${p.id}" data-sec="${sec}" title="Tambah">＋</button>`:''}</div><div class="flex-1 min-w-0">${cur?stage(cur.elements):`<p class="p-10 text-center">Belum ada data.${admin()?' Klik ＋ untuk menambah.':''}</p>`}</div></div>`;
+  return`<div class="pv"><div class="diacol flex flex-col gap-3 md:gap-4 items-center">${dias}${admin()?`<button class="btn" data-act="addItem" data-pid="${p.id}" data-sec="${sec}" title="Tambah">＋</button>`:''}</div><div class="flex-1 min-w-0">${cur?stage(cur.elements):`<p class="p-10 text-center">Belum ada data.${admin()?' Klik ＋ untuk menambah.':''}</p>`}</div></div>`;
 }
 function setupV(){const s=S.site,f=s.footer,lt=s.logoText??(s.logo?'':s.name);
 const MT={home:'Home',projects:'Daftar',setup:'Setup'},mrows=(l,arr)=>arr.map(m=>`<div class="mrw flex items-center gap-2 bg-white/80 border border-sky-100 rounded-xl px-2 py-1.5" data-l="${l}"><span class="hdl cursor-grab select-none px-2 text-lg text-sky-400" style="touch-action:none" title="Tarik untuk mengubah urutan">⠿</span><input data-mn="${l}.${arr.indexOf(m)}" value="${esc(m.t)}" class="flex-1 min-w-0"><span class="text-[11px] text-slate-400 w-14 text-right">${MT[m.k]||(m.k.startsWith('p:')?'Project':'')}</span></div>`).join('');
@@ -184,7 +184,7 @@ function render(anim=true){
   let v;
   if(r.page==='projects')v=projectsV();else if(r.page==='setup')v=setupV();
   else if(r.page==='p'&&S.site.projects.find(x=>x.id===r.pid))v=projectV(r);
-  else{S.els=S.site.home.elements;v=`<div class="p-3 md:p-8">${stage(S.els,1)}</div>`}
+  else{S.els=S.site.home.elements;v=`<div class="pv0">${stage(S.els,1)}</div>`}
   let bar='';
   if(admin()&&(S.els||S.items)){
     const sec=r.sec||'characters',lbl=sec==='crew'?'Crew':'Karakter',
