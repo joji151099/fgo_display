@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("fgo-skin")==="glass"?"glass":"default")}catch(e){}</script>
+<script>try{var d=document.documentElement,t=localStorage.getItem("fgo-token")||"",ad=t&&+t.split(".")[0]>Date.now();d.setAttribute("data-theme",ad&&localStorage.getItem("fgo-skin")==="glass"?"glass":"default");if(localStorage.getItem("fgo-seen"))d.classList.add("nosplash")}catch(e){}</script>
 <title>Fate/Grand Order Kalimantan Selatan</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;600&family=Playfair+Display&family=Cinzel&family=Bebas+Neue&family=Pacifico&display=swap" rel="stylesheet">
@@ -8,13 +8,14 @@
 html{scroll-behavior:smooth}
 body{font-family:Inter,Poppins,Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#f4f9ff 0%,#fff 45%,#eaf4ff 100%) fixed;overflow-x:hidden}
 .gt{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
-#splash{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#fff,#e3f2ff);z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;transition:opacity .8s ease,visibility .8s}
-#splash.out{opacity:0;visibility:hidden}#splash>*{animation:zin 1.1s cubic-bezier(.2,.8,.2,1)}
+#splash{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#fff,#e3f2ff);z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;transition:opacity .35s ease,visibility .35s}
+#splash.out{opacity:0;visibility:hidden}#splash>*{animation:zin .4s cubic-bezier(.2,.8,.2,1)}.nosplash #splash{display:none}
 @keyframes zin{from{opacity:0;scale:.9}}
 .sbar{width:160px;height:3px;border-radius:9px;background:#d6e9fa;overflow:hidden;position:relative}
-.sbar:after{content:"";position:absolute;inset:0;background:var(--g);transform-origin:left;animation:ld 1.7s ease-in-out forwards}@keyframes ld{from{transform:scaleX(0)}}
-.pg{animation:pg .6s cubic-bezier(.2,.8,.2,1)}@keyframes pg{from{opacity:0}}
-.fi{animation:fi .7s cubic-bezier(.2,.8,.2,1) backwards}@keyframes fi{from{opacity:0;translate:0 14px}}
+.sbar:after{content:"";position:absolute;inset:0;background:var(--g);transform-origin:left;animation:ld .6s ease-in-out forwards}@keyframes ld{from{transform:scaleX(0)}}
+.pg{animation:pg .2s ease-out}@keyframes pg{from{opacity:.6}}
+.fi{animation:fi .3s cubic-bezier(.2,.8,.2,1) backwards}@keyframes fi{from{opacity:0;translate:0 8px}}
+main.wait .fi{animation-play-state:paused}
 aside{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-right:1px solid #e3effb;box-shadow:8px 0 32px -12px rgba(0,80,200,.18);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .nv{display:block;color:#3b7bb0;font-weight:500;font-size:17px;padding:10px 16px;margin:3px 14px;border-radius:12px;transition:.3s}
 .nv:hover{background:#edf6ff;color:var(--b1);transform:translateX(4px)}
@@ -238,7 +239,7 @@ html[data-theme=dark] #railSw{background:#0d1622;border-color:#27455f;color:#7cc
 #abar .btn{white-space:nowrap;padding:8px 14px}
 
 /* ===== settings, effects, glass theme ===== */
-#fxcv{position:fixed;inset:0;width:100%;height:100%;z-index:24;pointer-events:none}
+#fxcv{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #setting{position:fixed;right:14px;bottom:calc(var(--ib,8px) + 8px);z-index:41}
 #setFab{width:46px;height:46px;border-radius:50%;font-size:22px;color:var(--b1);background:rgba(255,255,255,.94);border:1px solid #bfe0fb;box-shadow:0 10px 24px -10px rgba(0,80,200,.6);touch-action:none;cursor:grab}
 #setBody{display:none;width:210px;padding:10px;border-radius:18px;background:rgba(255,255,255,.96);border:1px solid #bfe0fb;box-shadow:0 14px 34px -14px rgba(0,80,200,.55)}
@@ -275,6 +276,18 @@ html[data-tc-menu] .nv:not(.on){color:var(--tc-menu)!important}
 html[data-tc-title] .gt{background:none!important;color:var(--tc-title)!important}
 html[data-tc-body][data-theme]{--ink:var(--tc-body)}
 body:has(#edock) #toast{bottom:auto;top:66px;width:max-content;max-width:90vw;font-size:13px}
+
+/* ===== modal close, lightbox, featured cosplayers ===== */
+.mx{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1;color:#3b7bb0;background:#edf6ff;transition:.25s}.mx:hover{background:#d9ecfc}
+.lbx{position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;backdrop-filter:blur(6px);transition:background .2s}.lbx:hover{background:rgba(255,255,255,.32)}
+.lbc{top:max(12px,env(safe-area-inset-top));right:12px}.lbp,.lbn{top:50%;translate:0 -50%}.lbp{left:10px}.lbn{right:10px}
+.lbi{position:absolute;bottom:14px;left:50%;translate:-50% 0;color:#fff;font-size:13px;opacity:.8}
+.fts{max-width:64rem;margin:0 auto;padding:8px 20px 96px}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 12px;justify-items:center}
+@media(min-width:640px){.fgrid{grid-template-columns:repeat(3,1fr)}}
+.fc{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:6px;border-radius:16px}
+.fc:focus-visible{outline:2px solid var(--b2);outline-offset:2px}
+.fcn{font-size:15px;font-weight:600;color:var(--ink)}.fcc{font-size:13px;color:#3b7bb0}
 </style></head><body>
 <div id="splash"></div><div id="bgp"></div><aside id="aside"></aside><div id="sbk" data-act="sb"></div><button id="mini" data-act="sb" title="Show menu"></button>
 <div id="app"></div><div id="panel" class="hidden"></div><div id="ftb" style="display:none"></div><div id="modal"></div><div id="toast"></div>

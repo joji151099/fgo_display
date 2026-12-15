@@ -5,8 +5,10 @@ const box=document.createElement('div');box.id='setting';
 box.innerHTML=`<button type="button" id="setFab" aria-label="Settings (drag to move)">⚙</button><div id="setBody"><div class="setHead"><b>Settings</b><button type="button" id="setMin" aria-label="Minimize">—</button></div><div class="seg"><button type="button" data-skin="default">Default</button><button type="button" data-skin="glass">Glass</button></div><label class="blurRow">Content blur<input id="gbl" type="range" min="0" max="30"></label><div id="setSlot"></div></div>`;
 document.body.append(box);
 const q=s=>box.querySelector(s);
-const skin=v=>{document.documentElement.dataset.theme=v;store('fgo-skin',v);box.querySelectorAll('[data-skin]').forEach(b=>b.classList.toggle('on',b.dataset.skin===v))};
-skin(store('fgo-skin')==='glass'?'glass':'default');
+const eff=()=>admin()&&store('fgo-skin')==='glass'?'glass':'default';
+const applyTheme=()=>{document.documentElement.dataset.theme=eff();box.querySelectorAll('[data-skin]').forEach(b=>b.classList.toggle('on',b.dataset.skin===eff()))};
+const skin=v=>{store('fgo-skin',v);applyTheme()};
+applyTheme();
 let pos=null;try{pos=JSON.parse(store('fgo-setpos'))}catch{}
 const place=()=>{if(!pos)return;const w=box.offsetWidth,h=box.offsetHeight;
   box.style.right=Math.max(8,Math.min(innerWidth-w-8,pos.r))+'px';box.style.bottom=Math.max(8,Math.min(innerHeight-h-8,pos.b))+'px'};
@@ -27,24 +29,24 @@ addEventListener('resize',place);
 
 /* effects */
 const cv=document.createElement('canvas');cv.id='fxcv';document.body.append(cv);
-const cx=cv.getContext('2d'),DEF={sakura:false,light:false,color:'#ffd76a',n:30};
+const RM=matchMedia('(prefers-reduced-motion: reduce)'),cx=cv.getContext('2d'),DEF={sakura:false,light:false,color:'#ffd76a',n:30};
 const cfg=()=>({...DEF,...(S.site&&(pageH()?.fxp||(pageH()&&S.site.fxp)))});
 let P=[],raf=0,key='';
-const mk=(k,any)=>({k,x:Math.random()*innerWidth,y:any?Math.random()*innerHeight:(k==='s'?-20:innerHeight+20),s:k==='s'?5+Math.random()*6:1.5+Math.random()*2.5,v:.4+Math.random()*.9,a:Math.random()*7});
+const mk=(k,any)=>({k,x:Math.random()*innerWidth,y:any?Math.random()*innerHeight:(k==='s'?-20:innerHeight+20),s:k==='s'?4+Math.random()*4:1.5+Math.random()*2.5,v:(.4+Math.random()*.9)*(k==='s'?.4:1),a:Math.random()*7});
 function tick(){const c=cfg();cx.clearRect(0,0,innerWidth,innerHeight);
   P.forEach((p,i)=>{p.a+=.02;p.x+=Math.sin(p.a)*.6;p.y+=p.k==='s'?p.v:-p.v;
     if(p.y>innerHeight+30||p.y<-30)P[i]=p=mk(p.k);
     cx.save();cx.translate(p.x,p.y);
-    if(p.k==='s'){cx.rotate(p.a);cx.scale(1,.6+Math.abs(Math.sin(p.a))*.4);cx.fillStyle='rgba(255,158,196,.85)';const s=p.s;
+    if(p.k==='s'){cx.rotate(p.a);cx.scale(1,.6+Math.abs(Math.sin(p.a))*.4);cx.fillStyle='rgba(255,158,196,.35)';const s=p.s;
       cx.beginPath();cx.moveTo(0,s);cx.bezierCurveTo(-s*1.3,0,-s*.7,-s*1.2,-s*.2,-s*.8);cx.lineTo(0,-s*.55);cx.lineTo(s*.2,-s*.8);cx.bezierCurveTo(s*.7,-s*1.2,s*1.3,0,0,s);cx.fill()}
     else{cx.globalAlpha=.55+Math.sin(p.a*3)*.35;cx.shadowColor=cx.fillStyle=c.color;cx.shadowBlur=p.s*5;cx.beginPath();cx.arc(0,0,p.s,0,7);cx.fill()}
     cx.restore()});
   raf=requestAnimationFrame(tick)}
-function sync(){const c=cfg(),k=[c.sakura,c.light,c.n].join();if(k===key)return;key=k;
-  cancelAnimationFrame(raf);P=[];for(const [on,t] of [[c.sakura,'s'],[c.light,'l']])if(on)for(let i=0;i<c.n;i++)P.push(mk(t,true));
+function sync(){const c=cfg(),k=[c.sakura,c.light,c.n,RM.matches].join();if(k===key)return;key=k;
+  cancelAnimationFrame(raf);P=[];if(!RM.matches)for(const [on,t] of [[c.sakura,'s'],[c.light,'l']])if(on)for(let i=0,n=t==='s'?Math.max(4,Math.round(c.n*.3)):c.n;i<n;i++)P.push(mk(t,true));
   if(P.length)tick();else cx.clearRect(0,0,innerWidth,innerHeight)}
 const size=()=>{const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)};
-size();addEventListener('resize',size);
+size();addEventListener('resize',size);RM.addEventListener?.('change',()=>sync());
 
 window.openFx=()=>{const h=pageH();if(!h)return;const c=cfg(),m=$('#modal');
   const ck=(k,l)=>`<label class="fxrow">${l}<input type="checkbox" data-f="${k}" ${c[k]?'checked':''}></label>`;
@@ -56,7 +58,7 @@ window.openFx=()=>{const h=pageH();if(!h)return;const c=cfg(),m=$('#modal');
     else if(t.closest('[data-ok]')){save();close()}
     else if(t.closest('[data-x]')||t.classList.contains('sheetbg'))close()}};
 
-window.afterRender=()=>{const s=q('#setSlot'),a=$('#abar');s.innerHTML='';if(a)s.append(a);sync();place()};
+window.afterRender=()=>{const s=q('#setSlot'),a=$('#abar'),ad=admin();s.innerHTML='';if(a&&ad)s.append(a);box.style.display=ad?'':'none';if(!ad)box.classList.remove('open');applyTheme();sync();place()};
 })();
 
 /* crop, movable edit menus, glass gradient, text colors */
@@ -107,3 +109,11 @@ window.afterRender=()=>{after();S.site.tc??={};applyTc();
   $('#allb').onclick=()=>{if(!confirm('Recolor all page text?'))return;const c=$('#allc').value,s=S.site;
     [s.home,...s.projects.flatMap(p=>[p.intro,...p.characters,...p.crew])].forEach(o=>o?.elements.forEach(e=>{if(e.type==='text'){e.color=c;e.grad=false}}));toast('Applied. Tap Save all')}};
 })();
+
+/* reveal a page once its images are ready: no late images, no layout jumps */
+(()=>{const prev=window.afterRender;
+window.afterRender=()=>{prev();const m=document.querySelector('main');if(!m)return;
+  const L=[...m.querySelectorAll('img')].filter(i=>!i.complete);if(!L.length)return;
+  m.classList.add('wait');
+  const done=()=>{m.classList.remove('wait');fitStage();fitMobile()};
+  Promise.race([Promise.all(L.map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}))),new Promise(r=>setTimeout(r,1200))]).then(done)}})();

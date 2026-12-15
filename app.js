@@ -84,15 +84,20 @@ const tcss=(e,fs)=>`font-family:${e.font},sans-serif;font-size:${fs};text-align:
 const fadeCSS=e=>{const t=+e.fT||0,b=+e.fB||0,l=+e.fL||0,r=+e.fR||0;if(!(t||b||l||r))return'';
   const v=`linear-gradient(to bottom,transparent 0,#000 ${t}%,#000 ${100-b}%,transparent 100%)`,h=`linear-gradient(to right,transparent 0,#000 ${l}%,#000 ${100-r}%,transparent 100%)`;
   return`-webkit-mask-image:${v},${h};mask-image:${v},${h};-webkit-mask-composite:source-in;mask-composite:intersect;`};
+const igUser=u=>{u=String(u||'').trim();const m=u.match(/instagram\.com\/(?!p\/|reel\/|reels\/|tv\/|stories\/|explore\/)@?([A-Za-z0-9._]{1,30})/i)||u.match(/^@?([A-Za-z0-9._]{1,30})$/);return m?m[1].replace(/\.$/,''):null};
+const IGSVG='<svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>';
+const igInner=(e,fs)=>{const st=`display:inline-flex;align-items:center;gap:.5em;max-width:100%;padding:.4em .95em;border-radius:999px;background:rgba(255,255,255,.88);border:1px solid #bfe0fb;color:${e.color||'#0050c8'};font-family:Inter,Poppins,Arial,sans-serif;font-weight:500;font-size:${fs};line-height:1.2;text-decoration:none;white-space:nowrap`,c=`${IGSVG}<span style="overflow:hidden;text-overflow:ellipsis">${esc(e.user)}</span>`;
+  return S.edit?`<span style="${st}">${c}</span>`:`<a href="${esc(e.url||'https://instagram.com/'+e.user)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram: ${esc(e.user)}" style="${st}">${c}</a>`};
 function elHTML(e,i=-1){
   const sel=S.edit&&S.ms.includes(e.id),one=sel&&S.ms.length===1;let inner;
   if(e.type==='text')inner=tHTML(e,e.size+'cqw');
   else if(e.type==='video')inner=vidInner(e);
-  else if(e.type==='image'&&e.cr){const c=e.cr,w=1-c.l-c.r,v=1-c.t-c.b,n=e.nr||1;inner=`<div style="overflow:hidden;aspect-ratio:${n*w/v};border-radius:${e.r||0}cqw;${fadeCSS(e)}"><img src="${esc(e.src)}" draggable="false" class="block select-none pointer-events-none" style="width:${100/w}%;max-width:none;margin-left:${-c.l/w*100}%;margin-top:${-c.t/(w*n)*100}%"></div>`}
-  else if(e.type==='image')inner=`<img src="${esc(e.src)}" draggable="false" class="block w-full select-none pointer-events-none" style="border-radius:${e.r||0}cqw;${fadeCSS(e)}">`;
+  else if(e.type==='ig')inner=`<div style="text-align:${e.align||'left'}">${igInner(e,(e.size||2.4)+'cqw')}</div>`;
+  else if(e.type==='image'&&e.cr){const c=e.cr,w=1-c.l-c.r,v=1-c.t-c.b,n=e.nr||1;inner=`<div style="overflow:hidden;aspect-ratio:${n*w/v};border-radius:${e.r||0}cqw;${fadeCSS(e)}"><img src="${esc(e.src)}" decoding="async" draggable="false" class="block select-none pointer-events-none" style="width:${100/w}%;max-width:none;margin-left:${-c.l/w*100}%;margin-top:${-c.t/(w*n)*100}%"></div>`}
+  else if(e.type==='image')inner=`<img src="${esc(e.src)}" decoding="async" draggable="false" class="block w-full select-none pointer-events-none" style="border-radius:${e.r||0}cqw;${fadeCSS(e)}">`;
   else if(e.ln&&LINES[e.ln])inner=`<div style='aspect-ratio:400/24;background:${e.grad?G(e):e.color};${mask(e.ln).replace(/'/g,'&#39;')}'></div>`;
   else inner=`<div style="height:${e.h}cqw;border-radius:${e.r||0}cqw;background:${e.grad?G(e):e.color}"></div>`;
-  return`<div class="el ${S.edit?'ed':''} ${sel?'sel':''} ${i>=0?'fi':''}" data-id="${e.id}" style="left:${e.x}%;top:${(e.y*1.25).toFixed(3)}cqw;width:${e.w}%;z-index:${e.z||1};opacity:${e.opacity??1};transform:rotate(${e.rotate||0}deg)${e.fx||e.fy?` scale(${e.fx?-1:1},${e.fy?-1:1})`:''};${e.type==='shape'&&!e.ln&&!e.fx&&!e.fy?'transform-origin:0 50%;':''}${fx(e)}${i>=0?`animation-delay:${i*90}ms`:''}">${inner}${one?'<i class="rh"></i>':''}</div>`;
+  return`<div class="el ${S.edit?'ed':''} ${sel?'sel':''} ${i>=0?'fi':''}" data-id="${e.id}" style="left:${e.x}%;top:${(e.y*1.25).toFixed(3)}cqw;width:${e.w}%;z-index:${e.z||1};opacity:${e.opacity??1};transform:rotate(${e.rotate||0}deg)${e.fx||e.fy?` scale(${e.fx?-1:1},${e.fy?-1:1})`:''};${e.type==='shape'&&!e.ln&&!e.fx&&!e.fy?'transform-origin:0 50%;':''}${fx(e)}${i>=0?`animation-delay:${Math.min(i,5)*35}ms`:''}">${inner}${one?'<i class="rh"></i>':''}</div>`;
 }
 const BG0={mode:'gradient',c1:'#f4f9ff',c2:'#ffffff',c3:'#eaf4ff',g3:true,gt:'linear',ang:135,pat:'none',pc:'#1da1f2',pa:.15,ps:28,img:'',fit:'cover',pos:'center',ov:'#ffffff',oa:0};
 const BGP=[['Sky',{}],['Sakura',{c1:'#fff0f6',c2:'#ffffff',c3:'#ffd9ea',pc:'#ff5fa2',pat:'dots'}],['Sunset',{c1:'#fff3e6',c2:'#ffffff',c3:'#ffd8b8',pc:'#ff7e5f',pat:'diag'}],['Mint',{c1:'#e8fff8',c2:'#ffffff',c3:'#d9f0ff',pc:'#00c9a7',pat:'grid'}],['Night',{c1:'#0b1b2e',c2:'#14304f',c3:'#1c3f63',pc:'#7fc8ff',pa:.2,pat:'grid'}],['White',{mode:'solid',c1:'#ffffff'}]];
@@ -126,7 +131,7 @@ function bgPanel(p){
   const h=t=>`<div class="pt-3 mt-1 border-t border-sky-50 text-[11px] font-semibold uppercase tracking-wider text-sky-600">${t}</div>`;
   const COLORS=`${c('c1',b.mode==='solid'?'Color':'Color 1')}
 ${b.mode==='solid'?'':c('c2','Color 2')+`<label class="flex items-center gap-1"><input type="checkbox" data-bg="g3" ${b.g3?'checked':''}> Third color</label>`+(b.g3?c('c3','Color 3'):'')+sel('gt',[['linear','Linear'],['radial','Radial']])+(b.gt==='radial'?'':r('ang','Gradient angle',0,360,1))}
-${h('Pattern')}${sel('pat',PATS)}${b.pat==='none'?'':c('pc','Pattern color')+r('pa','Pattern strength',0.02,1,.02)+r('ps','Pattern size',8,120,1)}`,PHOTO=`<button class="btn g" data-act="bgimg">${b.img?'Change photo':'Upload photo'}</button>${b.img?' <button class="btn g" data-act="bgimgx">Remove photo</button>':''}${sel('fit',[['cover','Fill screen'],['contain','Fit whole']])}${sel('pos',[['center','Tengah'],['top','Atas'],['bottom','Bawah'],['left','Kiri'],['right','Kanan']])}${c('ov','Overlay color')}${r('oa','Overlay strength',0,.9,.02)}${c('c1','Base color')}<p class="text-xs text-slate-500">The photo stays fixed. Raise the overlay for readability.</p>`;
+${h('Pattern')}${sel('pat',PATS)}${b.pat==='none'?'':c('pc','Pattern color')+r('pa','Pattern strength',0.02,1,.02)+r('ps','Pattern size',8,120,1)}`,PHOTO=`<button class="btn g" data-act="bgimg">${b.img?'Change photo':'Upload photo'}</button>${b.img?' <button class="btn g" data-act="bgimgx">Remove photo</button>':''}${sel('fit',[['cover','Fill screen'],['contain','Fit whole']])}${sel('pos',[['center','Center'],['top','Top'],['bottom','Bottom'],['left','Left'],['right','Right']])}${c('ov','Overlay color')}${r('oa','Overlay strength',0,.9,.02)}${c('c1','Base color')}<p class="text-xs text-slate-500">The photo stays fixed. Raise the overlay for readability.</p>`;
   p.innerHTML=`<div class="flex justify-between items-center"><b>🎨 Background ${site?'(site)':'(page)'}</b><button class="btn g" style="padding:2px 10px" data-act="bgclose">✕</button></div>
 ${h('Preset')}<div class="flex flex-wrap gap-2">${BGP.map((q,i)=>`<button data-act="bgpre" data-i="${i}" title="${q[0]}" class="w-8 h-8 rounded-full border border-slate-200 shadow" style="background:linear-gradient(135deg,${q[1].c1||BG0.c1},${q[1].c3||q[1].c1||BG0.c3})"></button>`).join('')}</div>
 ${h('Color')}${sel('mode',[['gradient','Gradient'],['solid','Solid color'],['photo','Photo']])}${b.mode==='photo'?PHOTO:COLORS}
@@ -147,8 +152,8 @@ function vidInner(e){const ar=e.ar||'16/9',r=`border-radius:${e.r||0}cqw;`;
   if(S.edit)return`<div style="aspect-ratio:${ar};${r}overflow:hidden;position:relative;background:#0b2a45"><img src="https://i.ytimg.com/vi/${esc(e.vid)}/hqdefault.jpg" draggable="false" class="w-full h-full object-cover pointer-events-none"><div style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"><span style="width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;color:#fff;font-size:20px">▶</span></div></div>`;
   return`<div style="aspect-ratio:${ar};${r}overflow:hidden;background:#000"><iframe class="w-full h-full block" src="https://www.youtube-nocookie.com/embed/${esc(e.vid)}?rel=0&modestbranding=1&playsinline=1${e.loop?`&loop=1&playlist=${esc(e.vid)}`:''}${e.ap?'&autoplay=1&mute=1':''}" title="YouTube video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;fullscreen" allowfullscreen style="border:0"></iframe></div>`}
 const vhtml=e=>`<div class="fi" style="max-width:${e.ar==='9/16'?'62%':'100%'};margin:0 auto;opacity:${e.opacity??1};${fx(e)}">${vidInner(e)}</div>`;
-const askUrl=()=>new Promise(res=>{const m=$('#modal');m.innerHTML=`<div class="fixed inset-0 z-[90] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center fi"><div class="bg-white rounded-3xl p-7 w-[min(92vw,380px)] space-y-4 shadow-2xl"><h3 class="gt text-2xl font-semibold">Video YouTube video</h3><input id="yu" placeholder="Paste a YouTube link…" class="w-full"><div class="flex gap-2 justify-end"><button class="btn g" id="yx">Cancel</button><button class="btn" id="yo">Add</button></div></div></div>`;
-  const i=$('#yu'),d=v=>{m.innerHTML='';res(v)};i.focus();$('#yx').onclick=()=>d(null);$('#yo').onclick=()=>d(i.value);i.onkeydown=ev=>{if(ev.key==='Enter')d(i.value);if(ev.key==='Escape')d(null)}});
+const askUrl=(title='YouTube video',ph='Paste a YouTube link…',ok='Add')=>new Promise(res=>{const m=$('#modal');m.innerHTML=`<div class="fixed inset-0 z-[90] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center fi"><div class="bg-white rounded-3xl p-7 w-[min(92vw,380px)] space-y-4 shadow-2xl"><h3 class="gt text-2xl font-semibold">${esc(title)}</h3><input id="yu" placeholder="${esc(ph)}" class="w-full"><div class="flex gap-2 justify-end"><button class="btn g" id="yx">Cancel</button><button class="btn" id="yo">${esc(ok)}</button></div></div></div>`;
+  const i=$('#yu'),d=v=>{m.innerHTML='';res(v)};i.focus();$('#yx').onclick=()=>d(null);m.firstElementChild.onclick=ev=>{if(ev.target===m.firstElementChild)d(null)};$('#yo').onclick=()=>d(i.value);i.onkeydown=ev=>{if(ev.key==='Enter')d(i.value);if(ev.key==='Escape')d(null)}});
 function applyFoot(){const f={...FOOT0,...(S.site.footer||{})},el=$('#foot'),R=document.documentElement.style;
   R.setProperty('--pb',f.on?Math.round(f.h*.6)+'px':'0px');R.setProperty('--ib',f.on&&f.text?(+f.ts+20)+'px':'8px');if(!el)return;
   el.style.display=f.on?'':'none';el.querySelector('.fg').style.cssText=`height:${f.h}px;background:linear-gradient(to top,${rgba(f.c,f.a)} ${f.s}%,${rgba(f.c,0)})`;
@@ -165,10 +170,11 @@ function stage(els,home){
   const seq=[...els].sort((a,b)=>isT(b)-isT(a)||a.y-b.y||a.x-b.x);let out='',g=[];
   const flush=()=>{if(!g.length)return;const my=Math.min(...g.map(e=>e.y));out+=`<div class="mst"><div class="stage mi" style="left:0;top:0;width:100%">${g.map((e,i)=>elHTML({...e,y:e.y-my},i)).join('')}</div></div>`;g=[]};
   seq.forEach(e=>{if(e.type==='image'||(e.type==='shape'&&!isLine(e)))return g.push(e);flush();
-    if(e.type==='text')out+=ft(e);else if(e.type==='video')out+=vhtml(e);
+    if(e.type==='text')out+=ft(e);else if(e.type==='video')out+=vhtml(e);else if(e.type==='ig')out+=`<div class="fi ft" style="text-align:center;opacity:${e.opacity??1}">${igInner(e,'clamp(13px,4vw,18px)')}</div>`;
     else out+=`<div class="ml" style="width:${Math.min(100,Math.max(50,e.w*1.5))}%">${elHTML({...e,x:0,y:0,w:100,rotate:0},0)}</div>`});
   flush();return`<div class="mcard">${out}</div>`;
 }
+const visSecs=p=>S.site.secs.filter(s=>admin()||!((s.k==='crew'&&!(p.crew||[]).length)||(s.k==='gallery'&&!(p.gallery||[]).length)));
 function side(r){
   const a=(h,t,l,on,i)=>`<a href="${h}" class="nv l${l} ${on?'on':''}" style="--i:${i}">${t}</a>`,L=[],sec=r.sec||'intro';
   S.site.menu.forEach(m=>{const i=L.length;
@@ -176,22 +182,22 @@ function side(r){
     else if(m.k==='projects')L.push(a('#/projects',esc(m.t),0,r.page==='projects',i));
     else if(m.k==='setup'){if(admin())L.push(a('#/setup',esc(m.t),0,r.page==='setup',i))}
     else{const p=S.site.projects.find(x=>'p:'+x.id===m.k);if(!p)return;const on=r.page==='p'&&r.pid===p.id;L.push(a(`#/p/${p.id}/intro`,esc(m.t),1,on,i));
-      if(on)S.site.secs.forEach(s=>L.push(a(`#/p/${p.id}/${s.k}`,esc(s.t),2,sec===s.k,L.length)))}});
+      if(on)visSecs(p).forEach(s=>L.push(a(`#/p/${p.id}/${s.k}`,esc(s.t),2,sec===s.k,L.length)))}});
   const lt=S.site.logoText??(S.site.logo?'':S.site.name);
   const logo=`<div class="flex items-center gap-3 pl-5 pr-3 h-24 flex-none">${S.site.logo?`<img src="${esc(S.site.logo)}" class="h-12 max-w-[120px] object-contain">`:''}<b class="logoTxt gt min-w-0" style="font-family:Poppins,sans-serif;font-size:${S.site.logoTs||16}px;font-weight:600;line-height:1.2;white-space:pre-line">${esc(lt)}</b><button class="sbc" data-act="sb" title="Hide sidebar">‹</button></div>`;
   return`${logo}<nav class="mt-2 flex-1 overflow-auto py-1">${L.join('<i class="sep"></i>')}</nav><div class="pb-6 text-center flex-none"><a href="#" data-act="${admin()?'logout':'login'}" class="btn" style="display:inline-block;padding:10px 32px">${admin()?'Logout':'Login'}</a></div>`;
 }
-function projectsV(){return`<div class="p-5 md:p-12"><h1 class="gt text-4xl md:text-5xl font-semibold text-center mb-10">Projects</h1><div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">${S.site.projects.map((p,i)=>`<a href="#/p/${p.id}/intro" class="fi group block rounded-3xl overflow-hidden bg-white border border-sky-100 shadow-lg shadow-sky-100 hover:shadow-2xl hover:shadow-sky-200 hover:-translate-y-2 transition duration-500" style="animation-delay:${i*100}ms"><div class="aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#0050c8] to-[#1da1f2]">${p.cover?`<img src="${esc(p.cover)}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">`:''}</div><div class="p-4 text-lg font-semibold flex items-center justify-between">${esc(p.title)}<span class="text-sky-400 transition group-hover:translate-x-1">→</span></div></a>`).join('')||'<p class="text-center">No projects yet.</p>'}</div></div>`}
+function projectsV(){return`<div class="p-5 md:p-12"><h1 class="gt text-4xl md:text-5xl font-semibold text-center mb-10">Projects</h1><div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">${S.site.projects.map((p,i)=>`<a href="#/p/${p.id}/intro" class="fi group block rounded-3xl overflow-hidden bg-white border border-sky-100 shadow-lg shadow-sky-100 hover:shadow-2xl hover:shadow-sky-200 hover:-translate-y-2 transition duration-500" style="animation-delay:${Math.min(i,6)*40}ms"><div class="aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#0050c8] to-[#1da1f2]">${p.cover?`<img src="${esc(p.cover)}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">`:''}</div><div class="p-4 text-lg font-semibold flex items-center justify-between">${esc(p.title)}<span class="text-sky-400 transition group-hover:translate-x-1">→</span></div></a>`).join('')||'<p class="text-center">No projects yet.</p>'}</div></div>`}
 function projectV(r){
   const p=S.site.projects.find(x=>x.id===r.pid),sec=r.sec||'intro';
   if(sec==='intro'){S.item=p.intro;S.els=p.intro.elements;S.items=null;return`<div class="pv0">${stage(S.els)}</div>`}
-  if(sec==='gallery')return`<div class="p-6 md:p-10"><h2 class="gt text-center text-4xl md:text-5xl font-semibold mb-8">${esc(p.title)}</h2>${admin()?`<div class="mb-4 flex gap-2"><button class="btn" data-act="addPhotos" data-pid="${p.id}">+ Add photos</button></div>`:''}<div class="columns-2 md:columns-3 gap-4">${p.gallery.map((u,i)=>`<div class="relative mb-4 break-inside-avoid fi" style="animation-delay:${i*60}ms"><img src="${esc(u)}" data-lb="${esc(u)}" class="w-full rounded-2xl shadow-md cursor-zoom-in transition duration-500 hover:scale-[1.02] hover:shadow-xl">${admin()?`<button class="btn absolute top-2 right-2" data-act="delPhoto" data-pid="${p.id}" data-i="${i}">×</button>`:''}</div>`).join('')}</div>${p.gallery.length?'':'<p class="text-center">No photos yet.</p>'}</div>`;
+  if(sec==='gallery')return`<div class="p-6 md:p-10"><h2 class="gt text-center text-4xl md:text-5xl font-semibold mb-8">${esc(p.title)}</h2>${admin()?`<div class="mb-4 flex gap-2"><button class="btn" data-act="addPhotos" data-pid="${p.id}">+ Add photos</button></div>`:''}<div class="columns-2 md:columns-3 gap-4">${p.gallery.map((u,i)=>`<div class="relative mb-4 break-inside-avoid fi" style="animation-delay:${Math.min(i,8)*30}ms"><img src="${esc(u)}" data-lb="${esc(u)}" class="w-full rounded-2xl shadow-md cursor-zoom-in transition duration-500 hover:scale-[1.02] hover:shadow-xl">${admin()?`<button class="btn absolute top-2 right-2" data-act="delPhoto" data-pid="${p.id}" data-i="${i}">×</button>`:''}</div>`).join('')}</div>${p.gallery.length?'':'<p class="text-center">No photos yet.</p>'}</div>`;
   const items=p[sec],cur=items.find(i=>i.id===r.iid)||items[0];S.item=cur;S.els=cur?.elements||null;S.items=items;
   const dias=items.map(i=>`<a href="#/p/${p.id}/${sec}/${i.id}" class="dia ${i===cur?'on':''} ${admin()?'adm':''}" draggable="false" ${admin()?'title="Drag to reorder"':''}><div class="o"></div><img class="i" draggable="false" src="${esc(i.icon||PH)}"></div></a>`.replace('</div></a>','</a>')).join('');
   const off=document.body.classList.contains('railOff');return`<div class="pv"><button type="button" id="railSw" data-act="rail" role="switch" aria-checked="${!off}" aria-label="Show or hide icons"></button><div class="diacol flex flex-col gap-3 md:gap-4 items-center">${dias}${admin()?`<button class="btn" data-act="addItem" data-pid="${p.id}" data-sec="${sec}" title="Add">＋</button>`:''}</div><div class="flex-1 min-w-0">${cur?stage(cur.elements):`<p class="p-10 text-center">Nothing here yet.${admin()?' Tap ＋ to add.':''}</p>`}</div></div>`;
 }
 function setupV(){const s=S.site,f=s.footer,lt=s.logoText??(s.logo?'':s.name);
-const MT={home:'Home',projects:'Daftar',setup:'Setup'},mrows=(l,arr)=>arr.map(m=>`<div class="mrw flex items-center gap-2 bg-white/80 border border-sky-100 rounded-xl px-2 py-1.5" data-l="${l}"><span class="hdl cursor-grab select-none px-2 text-lg text-sky-400" style="touch-action:none" title="Drag to reorder">⠿</span><input data-mn="${l}.${arr.indexOf(m)}" value="${esc(m.t)}" class="flex-1 min-w-0"><span class="text-[11px] text-slate-400 w-14 text-right">${MT[m.k]||(m.k.startsWith('p:')?'Project':'')}</span></div>`).join('');
+const MT={home:'Home',projects:'List',setup:'Setup'},mrows=(l,arr)=>arr.map(m=>`<div class="mrw flex items-center gap-2 bg-white/80 border border-sky-100 rounded-xl px-2 py-1.5" data-l="${l}"><span class="hdl cursor-grab select-none px-2 text-lg text-sky-400" style="touch-action:none" title="Drag to reorder">⠿</span><input data-mn="${l}.${arr.indexOf(m)}" value="${esc(m.t)}" class="flex-1 min-w-0"><span class="text-[11px] text-slate-400 w-14 text-right">${MT[m.k]||(m.k.startsWith('p:')?'Project':'')}</span></div>`).join('');
 const rg=(k,l,a,z,st,v)=>`<label class="block">${l}<input data-set="footer.${k}" type="range" min="${a}" max="${z}" step="${st}" value="${v}" class="w-full"></label>`;
 return`<div class="p-5 md:p-12 max-w-3xl space-y-9"><h1 class="gt text-4xl font-semibold">Page Setup</h1>
 <section class="space-y-3"><h2 class="sh">Identity</h2>
@@ -211,20 +217,28 @@ ${rg('h','Gradient height',40,280,2,f.h)}${rg('a','Color strength',0,1,.05,f.a)}
 <section class="space-y-3"><h2 class="sh">Projects</h2>${s.projects.map(p=>`<div class="flex gap-2 items-center"><input data-pt="${p.id}" value="${esc(p.title)}" class="flex-1"><button class="btn g" data-act="cover" data-pid="${p.id}">Cover</button><button class="btn g" data-act="delProject" data-pid="${p.id}">Delete</button></div>`).join('')}
 <div class="flex gap-2 pt-2"><button class="btn g" data-act="addProject">+ Project</button></div></section>
 <div class="sticky bottom-4"><button class="btn" data-act="save" style="padding:10px 28px">Save all</button></div></div>`}
+function featured(){
+  const tx=e=>e?String(plain(e.text||'')).trim():'',lists=[];
+  S.site.projects.forEach(p=>{const l=[];(p.characters||[]).forEach(c=>{const E=c.elements||[],n=tx(E.find(e=>e.role==='name')),cn=tx(E.find(e=>e.role==='cn')).replace(/^[^:]*:\s*/,'');
+    if(!c.icon||!n||/^(name|servant name)$/i.test(n))return;l.push({p,c,n,cn:/^(cosplayer|cosplayer name|-)?$/i.test(cn)?'':cn})});lists.push(l.reverse())});
+  const out=[];for(let k=0;out.length<6&&lists.some(l=>l.length>k);k++)lists.forEach(l=>{if(l[k]&&out.length<6)out.push(l[k])});
+  if(!out.length)return'';
+  return`<section class="fts" aria-label="Featured cosplayers"><h2 class="gt text-3xl md:text-4xl font-semibold text-center mb-8">Cosplayers</h2><div class="fgrid">${out.map((o,i)=>`<a href="#/p/${o.p.id}/characters/${o.c.id}" class="fc fi" style="animation-delay:${i*40}ms"><div class="dia" style="width:112px;height:112px"><div class="o"></div><img class="i" src="${esc(o.c.icon)}" alt="${esc(o.n)}" decoding="async"></div><b class="fcn">${esc(o.n)}</b>${o.cn?`<span class="fcc">${esc(o.cn)}</span>`:''}</a>`).join('')}</div></section>`}
 function render(anim=true){
   const r=route();S.els=null;S.item=null;S.items=null;
   if(r.page==='setup'&&!admin()){location.hash='#/home';return}
+  if(r.page==='p'){const pp=S.site.projects.find(x=>x.id===r.pid);if(pp&&r.sec&&!visSecs(pp).some(s=>s.k===r.sec)){location.replace('#/p/'+pp.id+'/intro');return}}
   let v;
   if(r.page==='projects')v=projectsV();else if(r.page==='setup')v=setupV();
   else if(r.page==='p'&&S.site.projects.find(x=>x.id===r.pid))v=projectV(r);
-  else{S.els=S.site.home.elements;v=`<div class="pv0">${stage(S.els,1)}</div>`}
+  else{S.els=S.site.home.elements;v=`<div class="pv0">${stage(S.els,1)}</div>${S.edit?'':featured()}`}
   let bar='';
   if(admin()&&(S.els||S.items)){
     const sec=r.sec||'intro',lbl=sec==='crew'?'Crew':'Character',
     addI=S.items?`<button class="btn g" data-act="addItem" data-pid="${r.pid}" data-sec="${sec}">＋ ${lbl}</button>`:'';
     const T=(act,l,t,x='')=>`<button type="button" class="tb" data-act="${act}" title="${t}" ${x}>${l}</button>`,sp='<i class="tsep"></i>';
     const D=(act,i,l,x='')=>`<button type="button" class="dk" data-act="${act}" ${x}><b>${i}</b>${l}</button>`,pd=`data-pid="${r.pid}" data-sec="${sec}"`;
-    bar=S.edit?`<div id="ebar"><button type="button" id="undoBtn" class="tb" data-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button type="button" id="redoBtn" class="tb" data-act="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button><button type="button" class="btn" data-act="save">Save</button><button type="button" class="btn g" data-act="done">Done</button></div><div id="edock">${S.els?D('addText','T','Text')+D('addImg','🖼','Image')+D('addShape','〰','Line')+D('addGrad','▭','Shape')+D('addVideo','▶','Video')+D('paste','📋','Paste')+D('copyall','⧉','Copy all')+D('bg','🎨','Background','data-t="page"')+D('fxp','✨','Effects'):''}${S.items?D('addItem','＋','New '+lbl,pd)+(S.item?D('icon','◆','Icon')+D('mv','↑','Move up','data-dir="-1"')+D('mv','↓','Move down','data-dir="1"')+D('delItem','🗑','Delete '+lbl):''):''}</div>`
+    bar=S.edit?`<div id="ebar"><button type="button" id="undoBtn" class="tb" data-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button type="button" id="redoBtn" class="tb" data-act="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button><button type="button" class="btn" data-act="save">Save</button><button type="button" class="btn g" data-act="done">Done</button></div><div id="edock">${S.els?D('addText','T','Text')+D('addImg','🖼','Image')+D('addShape','〰','Line')+D('addGrad','▭','Shape')+D('addVideo','▶','Video')+D('addIg','◎','Instagram')+D('paste','📋','Paste')+D('copyall','⧉','Copy all')+D('bg','🎨','Background','data-t="page"')+D('fxp','✨','Effects'):''}${S.items?D('addItem','＋','New '+lbl,pd)+(S.item?D('icon','◆','Icon')+D('mv','↑','Move up','data-dir="-1"')+D('mv','↓','Move down','data-dir="1"')+D('delItem','🗑','Delete '+lbl):''):''}</div>`
     :`<div id="abar">${addI}<button class="btn g" data-act="bg" data-t="page">🎨 Background</button>${S.els?'<button class="btn" data-act="edit">✎ Edit page</button>':''}</div>`;
   }
   if(S.els!==H.els){H.els=S.els;H.l=S.els?[JSON.stringify(S.els)]:[];H.i=0;H.k=''}
@@ -243,11 +257,12 @@ function panel(){
   const sel=(k,o)=>`<select data-k="${k}" class="w-full">${o.map(([v,t])=>`<option value="${v}" ${v===e[k]?'selected':''}>${t}</option>`).join('')}</select>`;
   const h=t=>`<div class="pt-3 mt-1 border-t border-sky-50 text-[11px] font-semibold uppercase tracking-wider text-sky-600">${t}</div>`;
   let x=`<div class="flex justify-between items-center"><b>${e.type.toUpperCase()} · Settings</b><button class="btn g" style="padding:2px 10px" data-act="adv">✕</button></div>`;
-  if(e.type==='text')x+=h('Text')+`<textarea data-k="text" rows="3" class="w-full">${esc(e.text)}</textarea><div class="rounded-xl bg-sky-50 p-2 space-y-1"><div class="text-xs font-semibold text-sky-700">Resize selected text</div><div class="flex flex-wrap gap-1">${[.6,.8,1.25,1.5,2,3].map(m=>`<button class="btn g" style="padding:3px 9px" data-act="selsz" data-m="${m}">${m}×</button>`).join('')}</div><div class="flex gap-1 items-center"><input id="selm" type="number" step=".1" min=".2" max="8" value="1.5" class="w-20"><button class="btn g" data-act="selsz">Apply</button><button class="btn g" data-act="selclr">Reset</button></div><div class="text-[11px] text-slate-500">Saved as {{scale|text}}.</div></div>${sel('font',FONTS.map(f=>[f,f]))}${sel('align',[['left','Align left'],['center','Tengah'],['right','Align right'],['justify','Justify']])}${sel('va',[['t','Vertical: top'],['c','Vertical: middle'],['b','Vertical: bottom']])}${r('th','Box height (0 = auto)',0,125,.5,0)}${r('size','Ukuran',.5,12,.1)}${r('lh','Line spacing',.8,3,.05,1.2)}${r('ls','Letter spacing',-.1,1,.01,0)}${r('ws','Word spacing',0,1,.02,0)}<div class="flex gap-3">${ck('bold','Bold')}${ck('ital','Italic')}${ck('up','Uppercase')}</div>${r('sw','Outline',0,.6,.02,0)}${e.sw?c('sc','Outline color'):''}`+h('Text effect')+sel('tfx',[['','No effect'],['shine','Shine'],['pulse','Pulse glow'],['float','Float'],['sway','Sway'],['rainbow','Rainbow'],['flicker','Neon flicker'],['flow','Flowing gradient']])+ck('spk','Sparkle ✦')+(e.spk?r('spn','Sparkle count',3,30,1,10):'')+(e.tfx||e.spk?c('fxc','Effect color','#ffc933')+r('fxs','Speed',.3,3,.1,1):'');
+  if(e.type==='text')x+=h('Text')+`<textarea data-k="text" rows="3" class="w-full">${esc(e.text)}</textarea><div class="rounded-xl bg-sky-50 p-2 space-y-1"><div class="text-xs font-semibold text-sky-700">Resize selected text</div><div class="flex flex-wrap gap-1">${[.6,.8,1.25,1.5,2,3].map(m=>`<button class="btn g" style="padding:3px 9px" data-act="selsz" data-m="${m}">${m}×</button>`).join('')}</div><div class="flex gap-1 items-center"><input id="selm" type="number" step=".1" min=".2" max="8" value="1.5" class="w-20"><button class="btn g" data-act="selsz">Apply</button><button class="btn g" data-act="selclr">Reset</button></div><div class="text-[11px] text-slate-500">Saved as {{scale|text}}.</div></div>${sel('font',FONTS.map(f=>[f,f]))}${sel('align',[['left','Align left'],['center','Center'],['right','Align right'],['justify','Justify']])}${sel('va',[['t','Vertical: top'],['c','Vertical: middle'],['b','Vertical: bottom']])}${r('th','Box height (0 = auto)',0,125,.5,0)}${r('size','Size',.5,12,.1)}${r('lh','Line spacing',.8,3,.05,1.2)}${r('ls','Letter spacing',-.1,1,.01,0)}${r('ws','Word spacing',0,1,.02,0)}<div class="flex gap-3">${ck('bold','Bold')}${ck('ital','Italic')}${ck('up','Uppercase')}</div>${r('sw','Outline',0,.6,.02,0)}${e.sw?c('sc','Outline color'):''}`+h('Text effect')+sel('tfx',[['','No effect'],['shine','Shine'],['pulse','Pulse glow'],['float','Float'],['sway','Sway'],['rainbow','Rainbow'],['flicker','Neon flicker'],['flow','Flowing gradient']])+ck('spk','Sparkle ✦')+(e.spk?r('spn','Sparkle count',3,30,1,10):'')+(e.tfx||e.spk?c('fxc','Effect color','#ffc933')+r('fxs','Speed',.3,3,.1,1):'');
+  if(e.type==='ig')x+=h('Instagram')+'<button class="btn g" data-act="swapIg">Change link</button>'+r('size','Size',.8,8,.1,2.4)+c('color','Color','#0050c8');
   if(e.type==='shape')x+=h('Shape')+r('h','Height',.05,130,.05)+r('r','Corner radius',0,50,.5,0)+'<button class="btn g" data-act="fill">Fill page</button>';
   if(e.type==='image')x+=h('Image')+'<button class="btn g" data-act="swapImg">Replace image</button>'+r('r','Corner radius',0,50,.5,0)+h('Edge fade')+r('fT','Fade top (%)',0,50,1,0)+r('fB','Fade bottom (%)',0,50,1,0)+r('fL','Fade left (%)',0,50,1,0)+r('fR','Fade right (%)',0,50,1,0)+'<div class="flex gap-2"><button class="btn g" data-act="fadeimg">Fade all sides</button><button class="btn g" data-act="fadeimgx">No fade</button></div>';
-  if(e.type==='video')x+=h('Video YouTube')+'<button class="btn g" data-act="swapVid">Change link</button>'+sel('ar',[['16/9','16:9'],['9/16','9:16 Shorts'],['4/3','4:3'],['1/1','1:1']])+r('r','Corner radius',0,10,.5,0)+ck('loop','Loop')+ck('ap','Autoplay (muted)');
-  if(e.type!=='image'&&e.type!=='video'){x+=h('Color')+(e.grad?cn('color','Color 1','n1'):c('color','Color'))+ck('grad','Use gradient');
+  if(e.type==='video')x+=h('YouTube video')+'<button class="btn g" data-act="swapVid">Change link</button>'+sel('ar',[['16/9','16:9'],['9/16','9:16 Shorts'],['4/3','4:3'],['1/1','1:1']])+r('r','Corner radius',0,10,.5,0)+ck('loop','Loop')+ck('ap','Autoplay (muted)');
+  if(e.type!=='image'&&e.type!=='video'&&e.type!=='ig'){x+=h('Color')+(e.grad?cn('color','Color 1','n1'):c('color','Color'))+ck('grad','Use gradient');
     if(e.grad)x+=cn('color2','Color 2','n2','#1da1f2')+ck('g3','Add third color')+(e.g3?cn('color3','Color 3','n3'):'')+sel('gt',[['linear','Linear'],['radial','Radial']])+(e.gt==='radial'?'':r('ang','Gradient angle',0,360,1,90))+r('a1','Opacity, color 1',0,1,.05,1)+r('a2','Opacity, color 2',0,1,.05,1)+(e.g3?r('a3','Opacity, color 3',0,1,.05,1):'')+'<button class="btn g" data-act="fade">White fade</button>'+`<div class="flex gap-2 pt-1">${PRE.map((q,i)=>`<button data-act="preset" data-i="${i}" title="Preset ${i+1}" class="w-7 h-7 rounded-full border border-white shadow" style="background:linear-gradient(135deg,${q[0]},${q[1]})"></button>`).join('')}</div>`}
   x+=h('Layout')+r('x','X',0,100,.1)+r('y','Y',0,200,.1)+'<div class="flex gap-1">'+[['l','⇤ Left'],['c','↔ Center'],['r','Right ⇥']].map(([v,t])=>`<button class="btn g" style="padding:4px 10px" data-act="alg" data-v="${v}">${t}</button>`).join('')+'</div><div class="flex gap-1">'+[['t','⤒ Top'],['m','↕ Middle'],['b','Bottom ⤓']].map(([v,t])=>`<button class="btn g" style="padding:4px 10px" data-act="alv" data-v="${v}">${t}</button>`).join('')+'</div>'+r('w','Width',2,100,.5)+r('rotate','Rotate',-180,180,1,0)+'<div class="flex flex-wrap gap-1">'+[0,45,90,180].map(v=>`<button class="btn g" style="padding:4px 10px" data-act="rot" data-v="${v}">${v}°</button>`).join('')+'<button class="btn g" style="padding:4px 10px" data-act="flip" data-ax="x">⇋ Flip H</button><button class="btn g" style="padding:4px 10px" data-act="flip" data-ax="y">⇅ Flip V</button></div>'+r('opacity','Opacity',0,1,.05,1);
   x+=h('Glow / Shadow')+ck('sh','Enable');
@@ -285,6 +300,8 @@ function ftbHTML(){
     h+=B('crop','✂ Crop','Crop photo')+B('swapImg','🔄 Replace','Replace image')+B('fadeimg','Fade','Fade all sides')+B('fadeimgx','No fade','No fade')+sep;
   }else if(e.type==='video'){
     h+=B('swapVid','🔄 Link','Change YouTube link')+sep;
+  }else if(e.type==='ig'){
+    h+=B('swapIg','🔄 Link','Change Instagram link')+B('fs','−','Smaller','','data-v="-0.5"')+`<input data-k="size" type="number" step=".1" min=".5" max="12" value="${+(+e.size||2.4).toFixed(2)}" class="tbn" title="Size">`+B('fs','+','Larger','','data-v="0.5"')+col('color','Color','#0050c8')+sep;
   }else{
     h+=B('lstyle','Style','Line style')+col('color','Color','#1da1f2')+(e.grad?col('color2','Color 2','#ffffff'):'')+B('tg','Gradient','Use gradient',e.grad?'on':'','data-k="grad"')+B('fade','White fade','White fade')+sep;
   }
@@ -348,7 +365,7 @@ function cropIcon(file){return new Promise(async res=>{
   $('#cx').onclick=()=>done(null);
   $('#cs').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=400;c.getContext('2d').drawImage(bmp,-ox/s,-oy/s,F/s,F/s,0,0,400,400);c.toBlob(b=>done(b),'image/webp',.92)};
 })}
-function login(){$('#modal').innerHTML=`<div class="fixed inset-0 z-[90] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center fi" id="mb"><div class="bg-white rounded-3xl p-7 w-80 space-y-4 shadow-2xl"><h3 class="gt text-2xl font-semibold">Admin login</h3><input id="pw" type="password" placeholder="Password" class="w-full"><button class="btn w-full" data-act="doLogin">Log in</button></div></div>`;$('#pw').focus();$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')act('doLogin',{})})}
+function login(){$('#modal').innerHTML=`<div class="fixed inset-0 z-[90] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center fi" id="mb"><div class="bg-white rounded-3xl p-7 w-80 space-y-4 shadow-2xl relative" role="dialog" aria-modal="true" aria-label="Admin login"><button type="button" class="mx" data-close-modal aria-label="Close">✕</button><h3 class="gt text-2xl font-semibold">Admin login</h3><input id="pw" type="password" placeholder="Password" class="w-full"><button class="btn w-full" data-act="doLogin">Log in</button></div></div>`;$('#pw').focus();$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')act('doLogin',{})})}
 const clipGet=()=>{try{return JSON.parse(localStorage.getItem('fgo-clip')||'null')||S.clip||[]}catch{return S.clip||[]}};
 const clipSet=l=>{S.clip=l;try{localStorage.setItem('fgo-clip',JSON.stringify(l))}catch{}};
 function pasteEls(list){
@@ -397,7 +414,7 @@ async function act(a,d){
   if(a==='login')return login();
   if(a==='logout'){S.token='';S.edit=false;localStorage.removeItem('fgo-token');location.hash='#/home';return render()}
   if(a==='doLogin'){const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#pw').value})});
-    if(!r.ok)return toast('Wrong password');S.token=(await r.json()).token;localStorage.setItem('fgo-token',S.token);$('#modal').innerHTML='';toast('Login berhasil');return render()}
+    if(!r.ok)return toast('Wrong password');S.token=(await r.json()).token;localStorage.setItem('fgo-token',S.token);$('#modal').innerHTML='';toast('Logged in');return render()}
   if(a==='edit'){S.edit=true;render(false);return toast('Tap to select · Double-tap text to edit')}
   if(a==='done'){S.edit=false;S.sel=null;return render(false)}
   if(a==='save')return save();
@@ -419,6 +436,8 @@ async function act(a,d){
   if(a==='addImg'){const[f]=await pick();if(!f)return;const u=await upload(f);if(u)add({id:uid(),type:'image',src:u,x:30,y:10,w:35,rotate:0,opacity:1,z:1});return}
   if(a==='swapImg'&&e){const[f]=await pick();if(!f)return;const u=await upload(f);if(u){e.src=u;delete e.cr;refresh()}return}
   if(a==='addVideo'){const id=ytId(await askUrl());if(!id)return toast('Invalid YouTube link');return add({id:uid(),type:'video',vid:id,x:20,y:20,w:60,ar:'16/9',r:1,rotate:0,opacity:1,z:2})}
+  if(a==='addIg'){const u=igUser(await askUrl('Instagram','Paste an Instagram link…','Submit'));if(!u)return toast('Invalid Instagram profile link');return add({id:uid(),type:'ig',user:u,url:'https://instagram.com/'+u,x:30,y:30,w:36,size:2.4,color:'#0050c8',align:'center',rotate:0,opacity:1,z:2})}
+  if(a==='swapIg'&&e){const u=igUser(await askUrl('Instagram','Paste an Instagram link…','Submit'));if(!u)return toast('Invalid Instagram profile link');e.user=u;e.url='https://instagram.com/'+u;return refresh()}
   if(a==='swapVid'&&e){const id=ytId(await askUrl());if(!id)return toast('Invalid YouTube link');e.vid=id;return refresh()}
   if(a==='front'&&L.length){L.forEach(q=>q.z++);return refresh()}if(a==='back'&&L.length){L.forEach(q=>q.z=Math.max(1,q.z-1));return refresh()}
   if(a==='delEl'&&L.length){L.forEach(q=>S.els.splice(S.els.indexOf(q),1));S.sel=null;return refresh()}
@@ -437,7 +456,7 @@ async function act(a,d){
 document.addEventListener('click',ev=>{
   if(ev.target.closest('#aside .nv')&&isMob())document.body.classList.add('sbOff');
   const b=ev.target.closest('[data-act]');if(b){ev.preventDefault();return act(b.dataset.act,b.dataset)}
-  const lb=ev.target.closest('[data-lb]');if(lb){$('#modal').innerHTML=`<div class="fixed inset-0 z-[90] bg-black/85 flex items-center justify-center p-4 fi cursor-zoom-out" onclick="this.remove()"><img src="${esc(lb.dataset.lb)}" class="max-w-full max-h-full rounded-lg"></div>`}
+  const lb=ev.target.closest('[data-lb]');if(lb){const L=[...document.querySelectorAll('[data-lb]')];openLb(L.map(x=>x.dataset.lb),Math.max(0,L.indexOf(lb)))}
 });
 document.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset.set){const k=t.dataset.set.split('.'),v=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;k.length>1?S.site[k[0]][k[1]]=v:S.site[k[0]]=v;applyFoot();syncSide()}
@@ -477,7 +496,7 @@ let tm;
 addEventListener('hashchange',()=>{
   const k=rk(),same=k===prev&&route().page==='p';
   if(k!==prev)S.edit=false;prev=k;S.sel=null;S.bgT=null;clearTimeout(tm);
-  if(same){$('main')?.classList.add('leaving');tm=setTimeout(()=>render(false),170)}
+  if(same){scrollTo({top:0,behavior:'smooth'});$('main')?.classList.add('leaving');tm=setTimeout(()=>render(false),170)}
   else{render();scrollTo(0,0)}
 });
 const vhStable=()=>{if(vhStable.w!==innerWidth){vhStable.w=innerWidth;vhStable.v=innerHeight}return vhStable.v};
@@ -492,5 +511,43 @@ document.addEventListener('load',e=>{if(e.target.tagName==='IMG'){if(e.target.cl
 (async()=>{
   const t0=Date.now();S.site=await load();if(S.token&&!admin())S.token='';
   const sp=S.site.splash;$('#splash').innerHTML=`${sp.logo?`<img src="${esc(sp.logo)}" class="h-40 object-contain">`:''}<b class="gt" style="font-family:Poppins,sans-serif;font-weight:600;font-size:24px;text-align:center">${esc(sp.text)}</b><div class="sbar"></div>`;
-  render();document.fonts?.ready.then(()=>{fitStage();fitMobile()});await new Promise(r=>setTimeout(r,Math.max(0,1800-(Date.now()-t0))));$('#splash').classList.add('out');
+  render();document.fonts?.ready.then(()=>{fitStage();fitMobile()});if(!document.documentElement.classList.contains('nosplash')){await new Promise(r=>setTimeout(r,Math.max(0,600-(Date.now()-t0))));try{localStorage.setItem('fgo-seen','1')}catch{}}$('#splash').classList.add('out');
 })();
+
+/* ---- modals: close via X, Escape, outside click, page change; gallery lightbox ---- */
+const closeModal=()=>{const m=$('#modal');if(!m)return;if(m.querySelector('#mb,#lb')){m.innerHTML='';m.onclick=null;document.body.style.overflow=''}};
+function openLb(urls,k){
+  const m=$('#modal');S.lb={urls,k};let first=true;
+  const draw=()=>{const{urls:u,k:i}=S.lb;m.innerHTML=`<div id="lb" class="fixed inset-0 z-[90] bg-black/85 flex items-center justify-center p-4 ${first?'fi':''}" role="dialog" aria-modal="true" aria-label="Photo viewer"><button type="button" class="lbx lbc" data-lbx aria-label="Close">✕</button>${u.length>1?'<button type="button" class="lbx lbp" data-lbn="-1" aria-label="Previous photo">‹</button><button type="button" class="lbx lbn" data-lbn="1" aria-label="Next photo">›</button>':''}<img src="${esc(u[i])}" class="max-w-full max-h-full rounded-lg select-none" draggable="false" alt="">${u.length>1?`<span class="lbi">${i+1} / ${u.length}</span>`:''}</div>`;first=false};
+  S.lbDraw=draw;draw();document.body.style.overflow='hidden';
+}
+const lbStep=d=>{if(!S.lb||!$('#lb'))return;const n=S.lb.urls.length;S.lb.k=(S.lb.k+d+n)%n;S.lbDraw()};
+document.addEventListener('click',ev=>{const t=ev.target;
+  if(t.closest('[data-close-modal]')||t.id==='mb'||t.closest('[data-lbx]')||t.id==='lb')return closeModal();
+  const n=t.closest('[data-lbn]');if(n)lbStep(+n.dataset.lbn)});
+addEventListener('keydown',ev=>{
+  if(ev.key==='Escape')closeModal();
+  else if($('#lb')&&ev.key==='ArrowLeft')lbStep(-1);else if($('#lb')&&ev.key==='ArrowRight')lbStep(1)});
+addEventListener('hashchange',closeModal);
+{let sx=null;document.addEventListener('touchstart',ev=>{sx=$('#lb')&&ev.touches.length===1?ev.touches[0].clientX:null},{passive:true});
+ document.addEventListener('touchend',ev=>{if(sx==null)return;const dx=ev.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)lbStep(dx<0?1:-1)},{passive:true})}
+
+/* ---- reaching the end of a project page continues to the next menu of the same project ---- */
+{
+  let endAt=0;
+  const atEnd=()=>scrollY+innerHeight>=document.documentElement.scrollHeight-4;
+  const nextHash=()=>{const r=route();if(r.page!=='p'||S.edit||S.bgT||!S.site)return null;
+    const m=$('#modal');if(m&&m.innerHTML.trim())return null;
+    const p=S.site.projects.find(x=>x.id===r.pid);if(!p)return null;
+    const L=visSecs(p),i=L.findIndex(s=>s.k===(r.sec||'intro'));return i>=0&&L[i+1]?`#/p/${p.id}/${L[i+1].k}`:null};
+  /* the first push at the bottom only arms it, so momentum scrolling never skips a page by accident */
+  const push=ev=>{if(ev&&ev.target&&ev.target.closest&&ev.target.closest('#panel,#ftb,#setting,.sheet,#modal,input,textarea,select'))return;
+    if(!atEnd()){endAt=0;return}const t=Date.now();if(!endAt){endAt=t;return}if(t-endAt<500)return;
+    const h=nextHash();if(h){endAt=0;location.hash=h}};
+  addEventListener('scroll',()=>{if(!atEnd())endAt=0;else if(!endAt)endAt=Date.now()},{passive:true});
+  addEventListener('hashchange',()=>{endAt=0});
+  addEventListener('wheel',ev=>{if(ev.deltaY>0)push(ev)},{passive:true});
+  addEventListener('keydown',ev=>{if(/^(ArrowDown|PageDown|End| )$/.test(ev.key)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))push()});
+  let ty=null;addEventListener('touchstart',ev=>{ty=ev.touches.length===1?ev.touches[0].clientY:null},{passive:true});
+  addEventListener('touchmove',ev=>{if(ty==null)return;if(ty-ev.touches[0].clientY>40){ty=null;push(ev)}},{passive:true});
+}
