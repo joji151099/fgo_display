@@ -217,13 +217,6 @@ ${rg('h','Gradient height',40,280,2,f.h)}${rg('a','Color strength',0,1,.05,f.a)}
 <section class="space-y-3"><h2 class="sh">Projects</h2>${s.projects.map(p=>`<div class="flex gap-2 items-center"><input data-pt="${p.id}" value="${esc(p.title)}" class="flex-1"><button class="btn g" data-act="cover" data-pid="${p.id}">Cover</button><button class="btn g" data-act="delProject" data-pid="${p.id}">Delete</button></div>`).join('')}
 <div class="flex gap-2 pt-2"><button class="btn g" data-act="addProject">+ Project</button></div></section>
 <div class="sticky bottom-4"><button class="btn" data-act="save" style="padding:10px 28px">Save all</button></div></div>`}
-function featured(){
-  const tx=e=>e?String(plain(e.text||'')).trim():'',lists=[];
-  S.site.projects.forEach(p=>{const l=[];(p.characters||[]).forEach(c=>{const E=c.elements||[],n=tx(E.find(e=>e.role==='name')),cn=tx(E.find(e=>e.role==='cn')).replace(/^[^:]*:\s*/,'');
-    if(!c.icon||!n||/^(name|servant name)$/i.test(n))return;l.push({p,c,n,cn:/^(cosplayer|cosplayer name|-)?$/i.test(cn)?'':cn})});lists.push(l.reverse())});
-  const out=[];for(let k=0;out.length<6&&lists.some(l=>l.length>k);k++)lists.forEach(l=>{if(l[k]&&out.length<6)out.push(l[k])});
-  if(!out.length)return'';
-  return`<section class="fts" aria-label="Featured cosplayers"><h2 class="gt text-3xl md:text-4xl font-semibold text-center mb-8">Cosplayers</h2><div class="fgrid">${out.map((o,i)=>`<a href="#/p/${o.p.id}/characters/${o.c.id}" class="fc fi" style="animation-delay:${i*40}ms"><div class="dia" style="width:112px;height:112px"><div class="o"></div><img class="i" src="${esc(o.c.icon)}" alt="${esc(o.n)}" decoding="async"></div><b class="fcn">${esc(o.n)}</b>${o.cn?`<span class="fcc">${esc(o.cn)}</span>`:''}</a>`).join('')}</div></section>`}
 function render(anim=true){
   const r=route();S.els=null;S.item=null;S.items=null;
   if(r.page==='setup'&&!admin()){location.hash='#/home';return}
@@ -231,7 +224,7 @@ function render(anim=true){
   let v;
   if(r.page==='projects')v=projectsV();else if(r.page==='setup')v=setupV();
   else if(r.page==='p'&&S.site.projects.find(x=>x.id===r.pid))v=projectV(r);
-  else{S.els=S.site.home.elements;v=`<div class="pv0">${stage(S.els,1)}</div>${S.edit?'':featured()}`}
+  else{S.els=S.site.home.elements;v=`<div class="pv0">${stage(S.els,1)}</div>`}
   let bar='';
   if(admin()&&(S.els||S.items)){
     const sec=r.sec||'intro',lbl=sec==='crew'?'Crew':'Character',
@@ -242,7 +235,9 @@ function render(anim=true){
     :`<div id="abar">${addI}<button class="btn g" data-act="bg" data-t="page">🎨 Background</button>${S.els?'<button class="btn" data-act="edit">✎ Edit page</button>':''}</div>`;
   }
   if(S.els!==H.els){H.els=S.els;H.l=S.els?[JSON.stringify(S.els)]:[];H.i=0;H.k=''}
-  $('#aside').innerHTML=side(r);renderMini();$('#app').innerHTML=`<main class="mn pt-16 md:pt-0 min-h-screen ${anim?'pg':''} ${S.edit?'edm':''}">${v}</main>`+bar+FOOTH;applyBg();applyFoot();panel();window.afterRender?.();requestAnimationFrame(()=>{fitMobile();fitStage()});setTimeout(fitStage,900);
+  $('#aside').innerHTML=side(r);renderMini();$('#app').innerHTML=`<main class="mn pt-16 md:pt-0 min-h-screen ${anim?'pg':''} ${S.edit?'edm':''}">${v}</main>`+bar+FOOTH;
+  if(anim&&S.booted&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const mm=$('main');mm.classList.add('suing');mm.querySelectorAll(':scope>:not(.pv),:scope>.pv>.flex-1').forEach(n=>n.classList.add('su'));setTimeout(()=>mm.classList.remove('suing'),600)}
+  S.booted=1;applyBg();applyFoot();panel();window.afterRender?.();requestAnimationFrame(()=>{fitMobile();fitStage()});setTimeout(fitStage,900);
 }
 const selEls=()=>S.edit&&S.els?S.els.filter(x=>S.ms.includes(x.id)):[];
 const selEl=()=>{const L=selEls();return L.length===1?L[0]:null};
@@ -497,7 +492,7 @@ addEventListener('hashchange',()=>{
   const k=rk(),same=k===prev&&route().page==='p';
   if(k!==prev)S.edit=false;prev=k;S.sel=null;S.bgT=null;clearTimeout(tm);
   if(same){scrollTo({top:0,behavior:'smooth'});$('main')?.classList.add('leaving');tm=setTimeout(()=>render(false),170)}
-  else{render();scrollTo(0,0)}
+  else{scrollTo({top:0,behavior:'instant'});render()}
 });
 const vhStable=()=>{if(vhStable.w!==innerWidth){vhStable.w=innerWidth;vhStable.v=innerHeight}return vhStable.v};
 function fitMobile(){document.querySelectorAll('.mst').forEach(m=>{

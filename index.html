@@ -13,7 +13,8 @@ body{font-family:Inter,Poppins,Arial,sans-serif;color:var(--ink);background:line
 @keyframes zin{from{opacity:0;scale:.9}}
 .sbar{width:160px;height:3px;border-radius:9px;background:#d6e9fa;overflow:hidden;position:relative}
 .sbar:after{content:"";position:absolute;inset:0;background:var(--g);transform-origin:left;animation:ld .6s ease-in-out forwards}@keyframes ld{from{transform:scaleX(0)}}
-.pg{animation:pg .2s ease-out}@keyframes pg{from{opacity:.6}}
+.pg{animation:none}
+@keyframes su{from{translate:0 56px;opacity:.5}}.su{animation:su .45s cubic-bezier(.2,.8,.2,1)}.suing{overflow:clip}
 .fi{animation:fi .3s cubic-bezier(.2,.8,.2,1) backwards}@keyframes fi{from{opacity:0;translate:0 8px}}
 main.wait .fi{animation-play-state:paused}
 aside{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-right:1px solid #e3effb;box-shadow:8px 0 32px -12px rgba(0,80,200,.18);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -282,12 +283,6 @@ body:has(#edock) #toast{bottom:auto;top:66px;width:max-content;max-width:90vw;fo
 .lbx{position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;backdrop-filter:blur(6px);transition:background .2s}.lbx:hover{background:rgba(255,255,255,.32)}
 .lbc{top:max(12px,env(safe-area-inset-top));right:12px}.lbp,.lbn{top:50%;translate:0 -50%}.lbp{left:10px}.lbn{right:10px}
 .lbi{position:absolute;bottom:14px;left:50%;translate:-50% 0;color:#fff;font-size:13px;opacity:.8}
-.fts{max-width:64rem;margin:0 auto;padding:8px 20px 96px}
-.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 12px;justify-items:center}
-@media(min-width:640px){.fgrid{grid-template-columns:repeat(3,1fr)}}
-.fc{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:6px;border-radius:16px}
-.fc:focus-visible{outline:2px solid var(--b2);outline-offset:2px}
-.fcn{font-size:15px;font-weight:600;color:var(--ink)}.fcc{font-size:13px;color:#3b7bb0}
 </style></head><body>
 <div id="splash"></div><div id="bgp"></div><aside id="aside"></aside><div id="sbk" data-act="sb"></div><button id="mini" data-act="sb" title="Show menu"></button>
 <div id="app"></div><div id="panel" class="hidden"></div><div id="ftb" style="display:none"></div><div id="modal"></div><div id="toast"></div>

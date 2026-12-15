@@ -1,5 +1,5 @@
 diff --git a/app.js b/app.js
-index a9c3afd..4f2ba31 100644
+index a9c3afd..59d99cd 100644
 --- a/app.js
 +++ b/app.js
 @@ -84,15 +84,20 @@ const tcss=(e,fs)=>`font-family:${e.font},sans-serif;font-size:${fs};text-align:
@@ -86,17 +86,7 @@ index a9c3afd..4f2ba31 100644
  const rg=(k,l,a,z,st,v)=>`<label class="block">${l}<input data-set="footer.${k}" type="range" min="${a}" max="${z}" step="${st}" value="${v}" class="w-full"></label>`;
  return`<div class="p-5 md:p-12 max-w-3xl space-y-9"><h1 class="gt text-4xl font-semibold">Page Setup</h1>
  <section class="space-y-3"><h2 class="sh">Identity</h2>
-@@ -211,20 +217,28 @@ ${rg('h','Gradient height',40,280,2,f.h)}${rg('a','Color strength',0,1,.05,f.a)}
- <section class="space-y-3"><h2 class="sh">Projects</h2>${s.projects.map(p=>`<div class="flex gap-2 items-center"><input data-pt="${p.id}" value="${esc(p.title)}" class="flex-1"><button class="btn g" data-act="cover" data-pid="${p.id}">Cover</button><button class="btn g" data-act="delProject" data-pid="${p.id}">Delete</button></div>`).join('')}
- <div class="flex gap-2 pt-2"><button class="btn g" data-act="addProject">+ Project</button></div></section>
- <div class="sticky bottom-4"><button class="btn" data-act="save" style="padding:10px 28px">Save all</button></div></div>`}
-+function featured(){
-+  const tx=e=>e?String(plain(e.text||'')).trim():'',lists=[];
-+  S.site.projects.forEach(p=>{const l=[];(p.characters||[]).forEach(c=>{const E=c.elements||[],n=tx(E.find(e=>e.role==='name')),cn=tx(E.find(e=>e.role==='cn')).replace(/^[^:]*:\s*/,'');
-+    if(!c.icon||!n||/^(name|servant name)$/i.test(n))return;l.push({p,c,n,cn:/^(cosplayer|cosplayer name|-)?$/i.test(cn)?'':cn})});lists.push(l.reverse())});
-+  const out=[];for(let k=0;out.length<6&&lists.some(l=>l.length>k);k++)lists.forEach(l=>{if(l[k]&&out.length<6)out.push(l[k])});
-+  if(!out.length)return'';
-+  return`<section class="fts" aria-label="Featured cosplayers"><h2 class="gt text-3xl md:text-4xl font-semibold text-center mb-8">Cosplayers</h2><div class="fgrid">${out.map((o,i)=>`<a href="#/p/${o.p.id}/characters/${o.c.id}" class="fc fi" style="animation-delay:${i*40}ms"><div class="dia" style="width:112px;height:112px"><div class="o"></div><img class="i" src="${esc(o.c.icon)}" alt="${esc(o.n)}" decoding="async"></div><b class="fcn">${esc(o.n)}</b>${o.cn?`<span class="fcc">${esc(o.cn)}</span>`:''}</a>`).join('')}</div></section>`}
+@@ -214,6 +220,7 @@ ${rg('h','Gradient height',40,280,2,f.h)}${rg('a','Color strength',0,1,.05,f.a)}
  function render(anim=true){
    const r=route();S.els=null;S.item=null;S.items=null;
    if(r.page==='setup'&&!admin()){location.hash='#/home';return}
@@ -104,11 +94,7 @@ index a9c3afd..4f2ba31 100644
    let v;
    if(r.page==='projects')v=projectsV();else if(r.page==='setup')v=setupV();
    else if(r.page==='p'&&S.site.projects.find(x=>x.id===r.pid))v=projectV(r);
--  else{S.els=S.site.home.elements;v=`<div class="pv0">${stage(S.els,1)}</div>`}
-+  else{S.els=S.site.home.elements;v=`<div class="pv0">${stage(S.els,1)}</div>${S.edit?'':featured()}`}
-   let bar='';
-   if(admin()&&(S.els||S.items)){
-     const sec=r.sec||'intro',lbl=sec==='crew'?'Crew':'Character',
+@@ -224,11 +231,13 @@ function render(anim=true){
      addI=S.items?`<button class="btn g" data-act="addItem" data-pid="${r.pid}" data-sec="${sec}">＋ ${lbl}</button>`:'';
      const T=(act,l,t,x='')=>`<button type="button" class="tb" data-act="${act}" title="${t}" ${x}>${l}</button>`,sp='<i class="tsep"></i>';
      const D=(act,i,l,x='')=>`<button type="button" class="dk" data-act="${act}" ${x}><b>${i}</b>${l}</button>`,pd=`data-pid="${r.pid}" data-sec="${sec}"`;
@@ -117,7 +103,14 @@ index a9c3afd..4f2ba31 100644
      :`<div id="abar">${addI}<button class="btn g" data-act="bg" data-t="page">🎨 Background</button>${S.els?'<button class="btn" data-act="edit">✎ Edit page</button>':''}</div>`;
    }
    if(S.els!==H.els){H.els=S.els;H.l=S.els?[JSON.stringify(S.els)]:[];H.i=0;H.k=''}
-@@ -243,11 +257,12 @@ function panel(){
+-  $('#aside').innerHTML=side(r);renderMini();$('#app').innerHTML=`<main class="mn pt-16 md:pt-0 min-h-screen ${anim?'pg':''} ${S.edit?'edm':''}">${v}</main>`+bar+FOOTH;applyBg();applyFoot();panel();window.afterRender?.();requestAnimationFrame(()=>{fitMobile();fitStage()});setTimeout(fitStage,900);
++  $('#aside').innerHTML=side(r);renderMini();$('#app').innerHTML=`<main class="mn pt-16 md:pt-0 min-h-screen ${anim?'pg':''} ${S.edit?'edm':''}">${v}</main>`+bar+FOOTH;
++  if(anim&&S.booted&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const mm=$('main');mm.classList.add('suing');mm.querySelectorAll(':scope>:not(.pv),:scope>.pv>.flex-1').forEach(n=>n.classList.add('su'));setTimeout(()=>mm.classList.remove('suing'),600)}
++  S.booted=1;applyBg();applyFoot();panel();window.afterRender?.();requestAnimationFrame(()=>{fitMobile();fitStage()});setTimeout(fitStage,900);
+ }
+ const selEls=()=>S.edit&&S.els?S.els.filter(x=>S.ms.includes(x.id)):[];
+ const selEl=()=>{const L=selEls();return L.length===1?L[0]:null};
+@@ -243,11 +252,12 @@ function panel(){
    const sel=(k,o)=>`<select data-k="${k}" class="w-full">${o.map(([v,t])=>`<option value="${v}" ${v===e[k]?'selected':''}>${t}</option>`).join('')}</select>`;
    const h=t=>`<div class="pt-3 mt-1 border-t border-sky-50 text-[11px] font-semibold uppercase tracking-wider text-sky-600">${t}</div>`;
    let x=`<div class="flex justify-between items-center"><b>${e.type.toUpperCase()} · Settings</b><button class="btn g" style="padding:2px 10px" data-act="adv">✕</button></div>`;
@@ -133,7 +126,7 @@ index a9c3afd..4f2ba31 100644
      if(e.grad)x+=cn('color2','Color 2','n2','#1da1f2')+ck('g3','Add third color')+(e.g3?cn('color3','Color 3','n3'):'')+sel('gt',[['linear','Linear'],['radial','Radial']])+(e.gt==='radial'?'':r('ang','Gradient angle',0,360,1,90))+r('a1','Opacity, color 1',0,1,.05,1)+r('a2','Opacity, color 2',0,1,.05,1)+(e.g3?r('a3','Opacity, color 3',0,1,.05,1):'')+'<button class="btn g" data-act="fade">White fade</button>'+`<div class="flex gap-2 pt-1">${PRE.map((q,i)=>`<button data-act="preset" data-i="${i}" title="Preset ${i+1}" class="w-7 h-7 rounded-full border border-white shadow" style="background:linear-gradient(135deg,${q[0]},${q[1]})"></button>`).join('')}</div>`}
    x+=h('Layout')+r('x','X',0,100,.1)+r('y','Y',0,200,.1)+'<div class="flex gap-1">'+[['l','⇤ Left'],['c','↔ Center'],['r','Right ⇥']].map(([v,t])=>`<button class="btn g" style="padding:4px 10px" data-act="alg" data-v="${v}">${t}</button>`).join('')+'</div><div class="flex gap-1">'+[['t','⤒ Top'],['m','↕ Middle'],['b','Bottom ⤓']].map(([v,t])=>`<button class="btn g" style="padding:4px 10px" data-act="alv" data-v="${v}">${t}</button>`).join('')+'</div>'+r('w','Width',2,100,.5)+r('rotate','Rotate',-180,180,1,0)+'<div class="flex flex-wrap gap-1">'+[0,45,90,180].map(v=>`<button class="btn g" style="padding:4px 10px" data-act="rot" data-v="${v}">${v}°</button>`).join('')+'<button class="btn g" style="padding:4px 10px" data-act="flip" data-ax="x">⇋ Flip H</button><button class="btn g" style="padding:4px 10px" data-act="flip" data-ax="y">⇅ Flip V</button></div>'+r('opacity','Opacity',0,1,.05,1);
    x+=h('Glow / Shadow')+ck('sh','Enable');
-@@ -285,6 +300,8 @@ function ftbHTML(){
+@@ -285,6 +295,8 @@ function ftbHTML(){
      h+=B('crop','✂ Crop','Crop photo')+B('swapImg','🔄 Replace','Replace image')+B('fadeimg','Fade','Fade all sides')+B('fadeimgx','No fade','No fade')+sep;
    }else if(e.type==='video'){
      h+=B('swapVid','🔄 Link','Change YouTube link')+sep;
@@ -142,7 +135,7 @@ index a9c3afd..4f2ba31 100644
    }else{
      h+=B('lstyle','Style','Line style')+col('color','Color','#1da1f2')+(e.grad?col('color2','Color 2','#ffffff'):'')+B('tg','Gradient','Use gradient',e.grad?'on':'','data-k="grad"')+B('fade','White fade','White fade')+sep;
    }
-@@ -348,7 +365,7 @@ function cropIcon(file){return new Promise(async res=>{
+@@ -348,7 +360,7 @@ function cropIcon(file){return new Promise(async res=>{
    $('#cx').onclick=()=>done(null);
    $('#cs').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=400;c.getContext('2d').drawImage(bmp,-ox/s,-oy/s,F/s,F/s,0,0,400,400);c.toBlob(b=>done(b),'image/webp',.92)};
  })}
@@ -151,7 +144,7 @@ index a9c3afd..4f2ba31 100644
  const clipGet=()=>{try{return JSON.parse(localStorage.getItem('fgo-clip')||'null')||S.clip||[]}catch{return S.clip||[]}};
  const clipSet=l=>{S.clip=l;try{localStorage.setItem('fgo-clip',JSON.stringify(l))}catch{}};
  function pasteEls(list){
-@@ -397,7 +414,7 @@ async function act(a,d){
+@@ -397,7 +409,7 @@ async function act(a,d){
    if(a==='login')return login();
    if(a==='logout'){S.token='';S.edit=false;localStorage.removeItem('fgo-token');location.hash='#/home';return render()}
    if(a==='doLogin'){const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#pw').value})});
@@ -160,7 +153,7 @@ index a9c3afd..4f2ba31 100644
    if(a==='edit'){S.edit=true;render(false);return toast('Tap to select · Double-tap text to edit')}
    if(a==='done'){S.edit=false;S.sel=null;return render(false)}
    if(a==='save')return save();
-@@ -419,6 +436,8 @@ async function act(a,d){
+@@ -419,6 +431,8 @@ async function act(a,d){
    if(a==='addImg'){const[f]=await pick();if(!f)return;const u=await upload(f);if(u)add({id:uid(),type:'image',src:u,x:30,y:10,w:35,rotate:0,opacity:1,z:1});return}
    if(a==='swapImg'&&e){const[f]=await pick();if(!f)return;const u=await upload(f);if(u){e.src=u;delete e.cr;refresh()}return}
    if(a==='addVideo'){const id=ytId(await askUrl());if(!id)return toast('Invalid YouTube link');return add({id:uid(),type:'video',vid:id,x:20,y:20,w:60,ar:'16/9',r:1,rotate:0,opacity:1,z:2})}
@@ -169,7 +162,7 @@ index a9c3afd..4f2ba31 100644
    if(a==='swapVid'&&e){const id=ytId(await askUrl());if(!id)return toast('Invalid YouTube link');e.vid=id;return refresh()}
    if(a==='front'&&L.length){L.forEach(q=>q.z++);return refresh()}if(a==='back'&&L.length){L.forEach(q=>q.z=Math.max(1,q.z-1));return refresh()}
    if(a==='delEl'&&L.length){L.forEach(q=>S.els.splice(S.els.indexOf(q),1));S.sel=null;return refresh()}
-@@ -437,7 +456,7 @@ async function act(a,d){
+@@ -437,7 +451,7 @@ async function act(a,d){
  document.addEventListener('click',ev=>{
    if(ev.target.closest('#aside .nv')&&isMob())document.body.classList.add('sbOff');
    const b=ev.target.closest('[data-act]');if(b){ev.preventDefault();return act(b.dataset.act,b.dataset)}
@@ -178,16 +171,18 @@ index a9c3afd..4f2ba31 100644
  });
  document.addEventListener('input',ev=>{const t=ev.target;
    if(t.dataset.set){const k=t.dataset.set.split('.'),v=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;k.length>1?S.site[k[0]][k[1]]=v:S.site[k[0]]=v;applyFoot();syncSide()}
-@@ -477,7 +496,7 @@ let tm;
+@@ -477,8 +491,8 @@ let tm;
  addEventListener('hashchange',()=>{
    const k=rk(),same=k===prev&&route().page==='p';
    if(k!==prev)S.edit=false;prev=k;S.sel=null;S.bgT=null;clearTimeout(tm);
 -  if(same){$('main')?.classList.add('leaving');tm=setTimeout(()=>render(false),170)}
+-  else{render();scrollTo(0,0)}
 +  if(same){scrollTo({top:0,behavior:'smooth'});$('main')?.classList.add('leaving');tm=setTimeout(()=>render(false),170)}
-   else{render();scrollTo(0,0)}
++  else{scrollTo({top:0,behavior:'instant'});render()}
  });
  const vhStable=()=>{if(vhStable.w!==innerWidth){vhStable.w=innerWidth;vhStable.v=innerHeight}return vhStable.v};
-@@ -492,5 +511,43 @@ document.addEventListener('load',e=>{if(e.target.tagName==='IMG'){if(e.target.cl
+ function fitMobile(){document.querySelectorAll('.mst').forEach(m=>{
+@@ -492,5 +506,43 @@ document.addEventListener('load',e=>{if(e.target.tagName==='IMG'){if(e.target.cl
  (async()=>{
    const t0=Date.now();S.site=await load();if(S.token&&!admin())S.token='';
    const sp=S.site.splash;$('#splash').innerHTML=`${sp.logo?`<img src="${esc(sp.logo)}" class="h-40 object-contain">`:''}<b class="gt" style="font-family:Poppins,sans-serif;font-weight:600;font-size:24px;text-align:center">${esc(sp.text)}</b><div class="sbar"></div>`;
@@ -302,7 +297,7 @@ index 75d8fe7..5726acf 100644
 +  const done=()=>{m.classList.remove('wait');fitStage();fitMobile()};
 +  Promise.race([Promise.all(L.map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}))),new Promise(r=>setTimeout(r,1200))]).then(done)}})();
 diff --git a/index.html b/index.html
-index e1fecc8..5528d0f 100644
+index e1fecc8..3d51366 100644
 --- a/index.html
 +++ b/index.html
 @@ -1,5 +1,5 @@
@@ -312,7 +307,7 @@ index e1fecc8..5528d0f 100644
  <title>Fate/Grand Order Kalimantan Selatan</title>
  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@400;600&family=Playfair+Display&family=Cinzel&family=Bebas+Neue&family=Pacifico&display=swap" rel="stylesheet">
-@@ -8,13 +8,14 @@
+@@ -8,13 +8,15 @@
  html{scroll-behavior:smooth}
  body{font-family:Inter,Poppins,Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#f4f9ff 0%,#fff 45%,#eaf4ff 100%) fixed;overflow-x:hidden}
  .gt{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -326,13 +321,14 @@ index e1fecc8..5528d0f 100644
 -.pg{animation:pg .6s cubic-bezier(.2,.8,.2,1)}@keyframes pg{from{opacity:0}}
 -.fi{animation:fi .7s cubic-bezier(.2,.8,.2,1) backwards}@keyframes fi{from{opacity:0;translate:0 14px}}
 +.sbar:after{content:"";position:absolute;inset:0;background:var(--g);transform-origin:left;animation:ld .6s ease-in-out forwards}@keyframes ld{from{transform:scaleX(0)}}
-+.pg{animation:pg .2s ease-out}@keyframes pg{from{opacity:.6}}
++.pg{animation:none}
++@keyframes su{from{translate:0 56px;opacity:.5}}.su{animation:su .45s cubic-bezier(.2,.8,.2,1)}.suing{overflow:clip}
 +.fi{animation:fi .3s cubic-bezier(.2,.8,.2,1) backwards}@keyframes fi{from{opacity:0;translate:0 8px}}
 +main.wait .fi{animation-play-state:paused}
  aside{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-right:1px solid #e3effb;box-shadow:8px 0 32px -12px rgba(0,80,200,.18);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
  .nv{display:block;color:#3b7bb0;font-weight:500;font-size:17px;padding:10px 16px;margin:3px 14px;border-radius:12px;transition:.3s}
  .nv:hover{background:#edf6ff;color:var(--b1);transform:translateX(4px)}
-@@ -238,7 +239,7 @@ html[data-theme=dark] #railSw{background:#0d1622;border-color:#27455f;color:#7cc
+@@ -238,7 +240,7 @@ html[data-theme=dark] #railSw{background:#0d1622;border-color:#27455f;color:#7cc
  #abar .btn{white-space:nowrap;padding:8px 14px}
  
  /* ===== settings, effects, glass theme ===== */
@@ -341,7 +337,7 @@ index e1fecc8..5528d0f 100644
  #setting{position:fixed;right:14px;bottom:calc(var(--ib,8px) + 8px);z-index:41}
  #setFab{width:46px;height:46px;border-radius:50%;font-size:22px;color:var(--b1);background:rgba(255,255,255,.94);border:1px solid #bfe0fb;box-shadow:0 10px 24px -10px rgba(0,80,200,.6);touch-action:none;cursor:grab}
  #setBody{display:none;width:210px;padding:10px;border-radius:18px;background:rgba(255,255,255,.96);border:1px solid #bfe0fb;box-shadow:0 14px 34px -14px rgba(0,80,200,.55)}
-@@ -275,6 +276,18 @@ html[data-tc-menu] .nv:not(.on){color:var(--tc-menu)!important}
+@@ -275,6 +277,12 @@ html[data-tc-menu] .nv:not(.on){color:var(--tc-menu)!important}
  html[data-tc-title] .gt{background:none!important;color:var(--tc-title)!important}
  html[data-tc-body][data-theme]{--ink:var(--tc-body)}
  body:has(#edock) #toast{bottom:auto;top:66px;width:max-content;max-width:90vw;font-size:13px}
@@ -351,12 +347,6 @@ index e1fecc8..5528d0f 100644
 +.lbx{position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;backdrop-filter:blur(6px);transition:background .2s}.lbx:hover{background:rgba(255,255,255,.32)}
 +.lbc{top:max(12px,env(safe-area-inset-top));right:12px}.lbp,.lbn{top:50%;translate:0 -50%}.lbp{left:10px}.lbn{right:10px}
 +.lbi{position:absolute;bottom:14px;left:50%;translate:-50% 0;color:#fff;font-size:13px;opacity:.8}
-+.fts{max-width:64rem;margin:0 auto;padding:8px 20px 96px}
-+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 12px;justify-items:center}
-+@media(min-width:640px){.fgrid{grid-template-columns:repeat(3,1fr)}}
-+.fc{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:6px;border-radius:16px}
-+.fc:focus-visible{outline:2px solid var(--b2);outline-offset:2px}
-+.fcn{font-size:15px;font-weight:600;color:var(--ink)}.fcc{font-size:13px;color:#3b7bb0}
  </style></head><body>
  <div id="splash"></div><div id="bgp"></div><aside id="aside"></aside><div id="sbk" data-act="sb"></div><button id="mini" data-act="sb" title="Show menu"></button>
  <div id="app"></div><div id="panel" class="hidden"></div><div id="ftb" style="display:none"></div><div id="modal"></div><div id="toast"></div>
