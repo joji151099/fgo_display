@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
 <script>try{var d=document.documentElement,t=localStorage.getItem("fgo-token")||"",ad=t&&+t.split(".")[0]>Date.now();d.setAttribute("data-theme",ad&&localStorage.getItem("fgo-skin")==="glass"?"glass":"default")}catch(e){}</script>
 <title>Fate/Grand Order Kalimantan Selatan</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -283,6 +283,25 @@ body:has(#edock) #toast{bottom:auto;top:66px;width:max-content;max-width:90vw;fo
 .lbx{position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;backdrop-filter:blur(6px);transition:background .2s}.lbx:hover{background:rgba(255,255,255,.32)}
 .lbc{top:max(12px,env(safe-area-inset-top));right:12px}.lbp,.lbn{top:50%;translate:0 -50%}.lbp{left:10px}.lbn{right:10px}
 .lbi{position:absolute;bottom:14px;left:50%;translate:-50% 0;color:#fff;font-size:13px;opacity:.8}
+
+/* ===== FIX: konten yang melebar tidak boleh membuat browser mobile zoom-out ===== */
+html,body{overflow-x:clip}
+@media(max-width:767px){
+ .mcard .mst{overflow-x:clip;overflow-y:visible}
+ .pv>.diacol{right:4px;width:84px;padding:12px 10px}
+ .nv.mpv{display:none}
+}
+/* ===== Mobile Preview ===== */
+.nv.mpv{display:flex;align-items:center;gap:8px}
+#mpv{position:fixed;inset:0;z-index:95;background:rgba(10,30,55,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center}
+.mpvbar{display:flex;align-items:center;gap:8px;margin-top:12px;padding:5px 6px 5px 16px;border-radius:999px;background:#fff;color:var(--b1);font-size:13px;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
+.mpvbar span{color:#6b8db0;font-size:12px;margin-right:4px}
+.mpvbar button{width:32px;height:32px;border-radius:50%;background:#edf6ff;color:var(--b1);font-size:16px;line-height:1;cursor:pointer}
+.mpvbar button:hover{background:#d9ecfc}
+.mpvstage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.mpvph{width:calc(410px*var(--s,1));height:calc(864px*var(--s,1));flex:none}
+.mpvin{width:410px;height:864px;box-sizing:border-box;border:10px solid #0b2a45;border-radius:46px;overflow:hidden;background:#fff;transform:scale(var(--s,1));transform-origin:0 0;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+.mpvin iframe{display:block;width:100%;height:100%;border:0}
 </style></head><body>
 <div id="splash"></div><div id="bgp"></div><aside id="aside"></aside><div id="sbk" data-act="sb"></div><button id="mini" data-act="sb" title="Show menu"></button>
 <div id="app"></div><div id="panel" class="hidden"></div><div id="ftb" style="display:none"></div><div id="modal"></div><div id="toast"></div>

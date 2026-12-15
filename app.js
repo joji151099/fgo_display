@@ -185,6 +185,7 @@ function side(r){
       if(on)visSecs(p).forEach(s=>L.push(a(`#/p/${p.id}/${s.k}`,esc(s.t),2,sec===s.k,L.length)))}});
   const lt=S.site.logoText??(S.site.logo?'':S.site.name);
   const logo=`<div class="flex items-center gap-3 pl-5 pr-3 h-24 flex-none">${S.site.logo?`<img src="${esc(S.site.logo)}" class="h-12 max-w-[120px] object-contain">`:''}<b class="logoTxt gt min-w-0" style="font-family:Poppins,sans-serif;font-size:${S.site.logoTs||16}px;font-weight:600;line-height:1.2;white-space:pre-line">${esc(lt)}</b><button class="sbc" data-act="sb" title="Hide sidebar">‹</button></div>`;
+  if(window.top===window.self)L.push(`<a href="#" data-act="mpv" class="nv l0 mpv" style="--i:${L.length}"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Mobile Preview</a>`);
   return`${logo}<nav class="mt-2 flex-1 overflow-auto py-1">${L.join('<i class="sep"></i>')}</nav><div class="pb-6 text-center flex-none"><a href="#" data-act="${admin()?'logout':'login'}" class="btn" style="display:inline-block;padding:10px 32px">${admin()?'Logout':'Login'}</a></div>`;
 }
 function projectsV(){return`<div class="p-5 md:p-12"><h1 class="gt text-4xl md:text-5xl font-semibold text-center mb-10">Projects</h1><div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">${S.site.projects.map((p,i)=>`<a href="#/p/${p.id}/intro" class="fi group block rounded-3xl overflow-hidden bg-white border border-sky-100 shadow-lg shadow-sky-100 hover:shadow-2xl hover:shadow-sky-200 hover:-translate-y-2 transition duration-500" style="animation-delay:${i*100}ms"><div class="aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#0050c8] to-[#1da1f2]">${p.cover?`<img src="${esc(p.cover)}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">`:''}</div><div class="p-4 text-lg font-semibold flex items-center justify-between">${esc(p.title)}<span class="text-sky-400 transition group-hover:translate-x-1">→</span></div></a>`).join('')||'<p class="text-center">No projects yet.</p>'}</div></div>`}
@@ -375,6 +376,7 @@ addEventListener('keydown',ev=>{if(!(ev.ctrlKey||ev.metaKey)||!S.edit||/INPUT|TE
   else if(k==='a'&&S.els){ev.preventDefault();setMulti(S.els.map(x=>x.id));refresh()}
   else if(k==='c'&&L.length){ev.preventDefault();act('copy',{})}else if(k==='v'&&S.els){ev.preventDefault();act('paste',{})}else if(k==='d'&&L.length){ev.preventDefault();act('dup',{})}});
 async function act(a,d){
+  if(a==='mpv')return window.openMobilePreview?.();
   if(a==='crop'){const x=selEl();return x&&openCrop(x)}
   if(a==='fxp')return openFx();
   if(a==='rail'){const o=document.body.classList.toggle('railOff');$('#railSw')?.setAttribute('aria-checked',!o);try{localStorage.setItem('fgo-rail',o?'0':'1')}catch{}return}

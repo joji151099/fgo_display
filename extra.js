@@ -117,3 +117,20 @@ window.afterRender=()=>{prev();const m=document.querySelector('main');if(!m)retu
   m.classList.add('wait');
   const done=()=>{m.classList.remove('wait');fitStage();fitMobile()};
   Promise.race([Promise.all(L.map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}))),new Promise(r=>setTimeout(r,1200))]).then(done)}})();
+
+/* mobile preview: tampilan situs di layar HP (iframe 390x844, media query mobile aktif) */
+(()=>{
+const close=()=>{const w=document.getElementById('mpv');if(!w)return;w.remove();removeEventListener('hashchange',sync);removeEventListener('keydown',esc);removeEventListener('resize',fit)};
+const esc=ev=>{if(ev.key==='Escape')close()};
+const fit=()=>{const w=document.getElementById('mpv');if(!w)return;w.style.setProperty('--s',Math.min(1,(innerHeight-84)/864,(innerWidth-24)/410).toFixed(3))};
+const sync=()=>{try{document.querySelector('#mpv iframe').contentWindow.location.hash=location.hash}catch{}};
+window.openMobilePreview=()=>{
+  close();
+  const base=location.href.split('#')[0].split('?')[0],w=document.createElement('div');w.id='mpv';
+  w.innerHTML=`<div class="mpvbar"><b>Mobile Preview</b><span>390 × 844</span><button type="button" data-mp="reload" aria-label="Reload preview" title="Reload">↻</button><button type="button" data-mp="close" aria-label="Close" title="Close">✕</button></div><div class="mpvstage" data-mp="bg"><div class="mpvph"><div class="mpvin"><iframe title="Mobile preview" src="${base}?preview=1${location.hash}"></iframe></div></div></div>`;
+  w.onclick=ev=>{const t=ev.target.closest('[data-mp]');if(!t)return;
+    if(t.dataset.mp==='close'||(t.dataset.mp==='bg'&&ev.target===t))close();
+    else if(t.dataset.mp==='reload'){const f=w.querySelector('iframe');f.src=f.src}};
+  document.body.append(w);fit();
+  addEventListener('hashchange',sync);addEventListener('keydown',esc);addEventListener('resize',fit)};
+})();
