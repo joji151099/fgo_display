@@ -223,11 +223,11 @@ function render(anim=true){
     addI=S.items?`<button class="btn g" data-act="addItem" data-pid="${r.pid}" data-sec="${sec}">＋ ${lbl}</button>`:'';
     const T=(act,l,t,x='')=>`<button type="button" class="tb" data-act="${act}" title="${t}" ${x}>${l}</button>`,sp='<i class="tsep"></i>';
     const D=(act,i,l,x='')=>`<button type="button" class="dk" data-act="${act}" ${x}><b>${i}</b>${l}</button>`,pd=`data-pid="${r.pid}" data-sec="${sec}"`;
-    bar=S.edit?`<div id="ebar"><button type="button" id="undoBtn" class="tb" data-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button type="button" id="redoBtn" class="tb" data-act="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button><button type="button" class="btn" data-act="save">Save</button><button type="button" class="btn g" data-act="done">Done</button></div><div id="edock">${S.els?D('addText','T','Text')+D('addImg','🖼','Image')+D('addShape','〰','Line')+D('addGrad','▭','Shape')+D('addVideo','▶','Video')+D('paste','📋','Paste')+D('copyall','⧉','Copy all')+D('bg','🎨','Background','data-t="page"'):''}${S.items?D('addItem','＋','New '+lbl,pd)+(S.item?D('icon','◆','Icon')+D('mv','↑','Move up','data-dir="-1"')+D('mv','↓','Move down','data-dir="1"')+D('delItem','🗑','Delete '+lbl):''):''}</div>`
+    bar=S.edit?`<div id="ebar"><button type="button" id="undoBtn" class="tb" data-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button type="button" id="redoBtn" class="tb" data-act="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button><button type="button" class="btn" data-act="save">Save</button><button type="button" class="btn g" data-act="done">Done</button></div><div id="edock">${S.els?D('addText','T','Text')+D('addImg','🖼','Image')+D('addShape','〰','Line')+D('addGrad','▭','Shape')+D('addVideo','▶','Video')+D('paste','📋','Paste')+D('copyall','⧉','Copy all')+D('bg','🎨','Background','data-t="page"')+D('fxp','✨','Effects'):''}${S.items?D('addItem','＋','New '+lbl,pd)+(S.item?D('icon','◆','Icon')+D('mv','↑','Move up','data-dir="-1"')+D('mv','↓','Move down','data-dir="1"')+D('delItem','🗑','Delete '+lbl):''):''}</div>`
     :`<div id="abar">${addI}<button class="btn g" data-act="bg" data-t="page">🎨 Background</button>${S.els?'<button class="btn" data-act="edit">✎ Edit page</button>':''}</div>`;
   }
   if(S.els!==H.els){H.els=S.els;H.l=S.els?[JSON.stringify(S.els)]:[];H.i=0;H.k=''}
-  $('#aside').innerHTML=side(r);renderMini();$('#app').innerHTML=`<main class="mn pt-16 md:pt-0 min-h-screen ${anim?'pg':''} ${S.edit?'edm':''}">${v}</main>`+bar+FOOTH;applyBg();applyFoot();panel();requestAnimationFrame(()=>{fitMobile();fitStage()});setTimeout(fitStage,900);
+  $('#aside').innerHTML=side(r);renderMini();$('#app').innerHTML=`<main class="mn pt-16 md:pt-0 min-h-screen ${anim?'pg':''} ${S.edit?'edm':''}">${v}</main>`+bar+FOOTH;applyBg();applyFoot();panel();window.afterRender?.();requestAnimationFrame(()=>{fitMobile();fitStage()});setTimeout(fitStage,900);
 }
 const selEls=()=>S.edit&&S.els?S.els.filter(x=>S.ms.includes(x.id)):[];
 const selEl=()=>{const L=selEls();return L.length===1?L[0]:null};
@@ -362,6 +362,7 @@ addEventListener('keydown',ev=>{if(!(ev.ctrlKey||ev.metaKey)||!S.edit||/INPUT|TE
   else if(k==='a'&&S.els){ev.preventDefault();setMulti(S.els.map(x=>x.id));refresh()}
   else if(k==='c'&&L.length){ev.preventDefault();act('copy',{})}else if(k==='v'&&S.els){ev.preventDefault();act('paste',{})}else if(k==='d'&&L.length){ev.preventDefault();act('dup',{})}});
 async function act(a,d){
+  if(a==='fxp')return openFx();
   if(a==='rail'){const o=document.body.classList.toggle('railOff');$('#railSw')?.setAttribute('aria-checked',!o);try{localStorage.setItem('fgo-rail',o?'0':'1')}catch{}return}
   const P=S.site.projects,pr=P.find(p=>p.id===d.pid),e=selEl(),L=selEls();
   if(a==='undo')return hGo(-1);if(a==='redo')return hGo(1);
@@ -423,7 +424,7 @@ async function act(a,d){
   if(a==='delItem'){if(!confirm('Delete this item?'))return;const r=route(),l=S.items;l.splice(l.indexOf(S.item),1);location.hash=`#/p/${r.pid}/${r.sec||'characters'}`;save();return render(false)}
   if(a==='mv'){const l=S.items,i=l.indexOf(S.item),j=i+ +d.dir;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];render(false);return save()}
   if(a==='addItem'){let last=null;for(const x of pr[d.sec])if(!last||(x.t||0)>=(last.t||0))last=x;
-    const it={id:uid(),icon:'',t:Date.now(),elements:last?cloneEls(last.elements,pr):tpl(pr.title,'Name','Cosplayer')};if(last?.bg)it.bg=JSON.parse(JSON.stringify(last.bg));pr[d.sec].push(it);S.edit=true;save();location.hash=`#/p/${pr.id}/${d.sec}/${it.id}`;return}
+    const it={id:uid(),icon:'',t:Date.now(),elements:last?cloneEls(last.elements,pr):tpl(pr.title,'Name','Cosplayer')};if(last?.fxp)it.fxp={...last.fxp};if(last?.bg)it.bg=JSON.parse(JSON.stringify(last.bg));pr[d.sec].push(it);S.edit=true;save();location.hash=`#/p/${pr.id}/${d.sec}/${it.id}`;return}
   if(a==='addPhotos'){for(const f of await pick(true)){const u=await upload(f);if(u)pr.gallery.push(u)}render(false);return save()}
   if(a==='delPhoto'){pr.gallery.splice(+d.i,1);render(false);return save()}
   if(a==='upLogo'||a==='upSplash'){const[f]=await pick();if(!f)return;const u=await upload(f,800);if(u){a==='upLogo'?S.site.logo=u:S.site.splash.logo=u;render(false);save()}return}
