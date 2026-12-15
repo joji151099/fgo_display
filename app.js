@@ -88,6 +88,7 @@ function elHTML(e,i=-1){
   const sel=S.edit&&S.ms.includes(e.id),one=sel&&S.ms.length===1;let inner;
   if(e.type==='text')inner=tHTML(e,e.size+'cqw');
   else if(e.type==='video')inner=vidInner(e);
+  else if(e.type==='image'&&e.cr){const c=e.cr,w=1-c.l-c.r,v=1-c.t-c.b,n=e.nr||1;inner=`<div style="overflow:hidden;aspect-ratio:${n*w/v};border-radius:${e.r||0}cqw;${fadeCSS(e)}"><img src="${esc(e.src)}" draggable="false" class="block select-none pointer-events-none" style="width:${100/w}%;max-width:none;margin-left:${-c.l/w*100}%;margin-top:${-c.t/(w*n)*100}%"></div>`}
   else if(e.type==='image')inner=`<img src="${esc(e.src)}" draggable="false" class="block w-full select-none pointer-events-none" style="border-radius:${e.r||0}cqw;${fadeCSS(e)}">`;
   else if(e.ln&&LINES[e.ln])inner=`<div style='aspect-ratio:400/24;background:${e.grad?G(e):e.color};${mask(e.ln).replace(/'/g,'&#39;')}'></div>`;
   else inner=`<div style="height:${e.h}cqw;border-radius:${e.r||0}cqw;background:${e.grad?G(e):e.color}"></div>`;
@@ -281,7 +282,7 @@ function ftbHTML(){
      +`<select data-k="tfx" class="tbs" title="Text effect">${TFX.map(([v,t])=>`<option value="${v}" ${v===(e.tfx||'')?'selected':''}>${t}</option>`).join('')}</select>`
      +B('txe','✎ Edit text','Edit text (or double-tap it)',S.txe?'on':'')+sep;
   }else if(e.type==='image'){
-    h+=B('swapImg','🔄 Replace','Replace image')+B('fadeimg','Fade','Fade all sides')+B('fadeimgx','No fade','No fade')+sep;
+    h+=B('crop','✂ Crop','Crop photo')+B('swapImg','🔄 Replace','Replace image')+B('fadeimg','Fade','Fade all sides')+B('fadeimgx','No fade','No fade')+sep;
   }else if(e.type==='video'){
     h+=B('swapVid','🔄 Link','Change YouTube link')+sep;
   }else{
@@ -362,6 +363,7 @@ addEventListener('keydown',ev=>{if(!(ev.ctrlKey||ev.metaKey)||!S.edit||/INPUT|TE
   else if(k==='a'&&S.els){ev.preventDefault();setMulti(S.els.map(x=>x.id));refresh()}
   else if(k==='c'&&L.length){ev.preventDefault();act('copy',{})}else if(k==='v'&&S.els){ev.preventDefault();act('paste',{})}else if(k==='d'&&L.length){ev.preventDefault();act('dup',{})}});
 async function act(a,d){
+  if(a==='crop'){const x=selEl();return x&&openCrop(x)}
   if(a==='fxp')return openFx();
   if(a==='rail'){const o=document.body.classList.toggle('railOff');$('#railSw')?.setAttribute('aria-checked',!o);try{localStorage.setItem('fgo-rail',o?'0':'1')}catch{}return}
   const P=S.site.projects,pr=P.find(p=>p.id===d.pid),e=selEl(),L=selEls();
@@ -415,7 +417,7 @@ async function act(a,d){
   if(a==='addShape')return linePick();
   if(a==='lstyle'&&e)return linePick(e);
   if(a==='addImg'){const[f]=await pick();if(!f)return;const u=await upload(f);if(u)add({id:uid(),type:'image',src:u,x:30,y:10,w:35,rotate:0,opacity:1,z:1});return}
-  if(a==='swapImg'&&e){const[f]=await pick();if(!f)return;const u=await upload(f);if(u){e.src=u;refresh()}return}
+  if(a==='swapImg'&&e){const[f]=await pick();if(!f)return;const u=await upload(f);if(u){e.src=u;delete e.cr;refresh()}return}
   if(a==='addVideo'){const id=ytId(await askUrl());if(!id)return toast('Invalid YouTube link');return add({id:uid(),type:'video',vid:id,x:20,y:20,w:60,ar:'16/9',r:1,rotate:0,opacity:1,z:2})}
   if(a==='swapVid'&&e){const id=ytId(await askUrl());if(!id)return toast('Invalid YouTube link');e.vid=id;return refresh()}
   if(a==='front'&&L.length){L.forEach(q=>q.z++);return refresh()}if(a==='back'&&L.length){L.forEach(q=>q.z=Math.max(1,q.z-1));return refresh()}

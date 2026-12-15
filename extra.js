@@ -58,3 +58,52 @@ window.openFx=()=>{const h=pageH();if(!h)return;const c=cfg(),m=$('#modal');
 
 window.afterRender=()=>{const s=q('#setSlot'),a=$('#abar');s.innerHTML='';if(a)s.append(a);sync();place()};
 })();
+
+/* crop, movable edit menus, glass gradient, text colors */
+(()=>{
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+window.openCrop=e=>{const m=$('#modal');let c={l:0,t:0,r:0,b:0,...e.cr};
+  m.innerHTML=`<div class="sheetbg"><div class="sheet" style="text-align:center"><b>Crop photo</b><div><div id="crw"><img id="cri" src="${esc(e.src)}" draggable="false"><div id="crb"><i data-h="lt"></i><i data-h="rt"></i><i data-h="lb"></i><i data-h="rb"></i></div></div></div><div class="flex gap-2" style="justify-content:center"><button class="btn g" data-c="x">Cancel</button><button class="btn g" data-c="r">Reset</button><button class="btn" data-c="ok">Apply</button></div></div></div>`;
+  const b=$('#crb'),img=$('#cri'),draw=()=>Object.assign(b.style,{left:c.l*100+'%',top:c.t*100+'%',right:c.r*100+'%',bottom:c.b*100+'%'});draw();
+  b.onpointerdown=ev=>{ev.preventDefault();b.setPointerCapture(ev.pointerId);const h=ev.target.dataset.h,s={...c},R=img.getBoundingClientRect(),x=ev.clientX,y=ev.clientY,cl=(v,a,z)=>Math.max(a,Math.min(z,v));
+    b.onpointermove=q=>{let dx=(q.clientX-x)/R.width,dy=(q.clientY-y)/R.height;
+      if(!h){dx=cl(dx,-s.l,s.r);dy=cl(dy,-s.t,s.b);c={l:s.l+dx,r:s.r-dx,t:s.t+dy,b:s.b-dy}}
+      else{if(h[0]==='l')c.l=cl(s.l+dx,0,.9-s.r);else c.r=cl(s.r-dx,0,.9-s.l);if(h[1]==='t')c.t=cl(s.t+dy,0,.9-s.b);else c.b=cl(s.b-dy,0,.9-s.t)}draw()};
+    b.onpointerup=()=>b.onpointermove=null};
+  m.onclick=ev=>{const a=ev.target.dataset.c;if(!a)return;if(a==='r'){c={l:0,t:0,r:0,b:0};return draw()}
+    if(a==='ok'&&img.naturalWidth){if(c.l+c.r+c.t+c.b>.001){e.cr=c;e.nr=img.naturalWidth/img.naturalHeight}else delete e.cr;refresh()}m.innerHTML='';m.onclick=null}};
+
+/* drag + minimize for edit menus */
+['#ftb','#panel'].forEach(sel=>{const el=$(sel),key='fgo'+sel.slice(1);
+  const move=p=>{const x=Math.max(4,Math.min(innerWidth-120,p.x)),y=Math.max(4,Math.min(innerHeight-48,p.y));el.style.setProperty('--fx',x+'px');el.style.setProperty('--fy',y+'px');el.dataset.moved=1};
+  const p0=get(key);if(p0)move(p0);if(get(key+'m'))el.dataset.min=1;
+  const add=()=>{if(!el.firstElementChild||el.querySelector(':scope>.fhead'))return;
+    el.insertAdjacentHTML('afterbegin',`<div class="fhead"><span>⠿ Edit menu</span><button type="button" aria-label="Minimize or expand">${el.dataset.min?'▢':'—'}</button></div>`);
+    const h=el.firstElementChild,btn=h.querySelector('button');
+    btn.onclick=ev=>{ev.stopPropagation();const n=!el.dataset.min;n?el.dataset.min=1:delete el.dataset.min;btn.textContent=n?'▢':'—';set(key+'m',n)};
+    h.onpointerdown=ev=>{if(ev.target===btn)return;ev.preventDefault();const R=el.getBoundingClientRect(),dx=ev.clientX-R.left,dy=ev.clientY-R.top;let p;
+      const mv=q=>{p={x:q.clientX-dx,y:q.clientY-dy};move(p)},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(p)set(key,p)};
+      addEventListener('pointermove',mv);addEventListener('pointerup',up)}};
+  new MutationObserver(add).observe(el,{childList:true});add()});
+
+/* glass gradient colors */
+const root=document.documentElement,POS=['15% 20%','85% 75%','80% 10%','15% 85%'];
+let G=get('fgo-grad',['#1da1f2','#ff82be']);
+const wrap=document.createElement('div');wrap.className='blurRow';$('#setSlot').before(wrap);
+const paint=()=>{root.style.setProperty('--gg',G.length?G.map((c,i)=>`radial-gradient(circle at ${POS[i]},${c}55,transparent 45%)`).join(','):'none');set('fgo-grad',G)};
+const ui=()=>{wrap.innerHTML=`Gradient<div class="grow">${G.map((c,i)=>`<span><input type="color" value="${c}" data-i="${i}"><button type="button" data-del="${i}" aria-label="Remove color">×</button></span>`).join('')}${G.length<4?'<button type="button" data-add aria-label="Add color">＋</button>':''}</div>`;paint()};
+wrap.oninput=ev=>{G[+ev.target.dataset.i]=ev.target.value;paint()};
+wrap.onclick=ev=>{const t=ev.target;if(t.dataset.del)G.splice(+t.dataset.del,1);else if('add'in t.dataset)G.push('#8b5cf6');else return;ui()};ui();
+
+/* text colors (Page Setup) */
+const K={menu:'Menu text',title:'Titles',body:'Body text'},DC={menu:'#3b7bb0',title:'#0050c8',body:'#12324d'};
+const applyTc=()=>{const t=S.site?.tc||{};for(const k in K){root.toggleAttribute('data-tc-'+k,!!t[k]);if(t[k])root.style.setProperty('--tc-'+k,t[k])}};
+document.addEventListener('input',ev=>{if(ev.target.dataset.set?.startsWith('tc.'))applyTc()});
+const after=window.afterRender;
+window.afterRender=()=>{after();S.site.tc??={};applyTc();
+  const save=$('main [data-act=save]')?.parentElement;if(route().page!=='setup'||!save)return;
+  save.insertAdjacentHTML('beforebegin',`<section class="space-y-3"><h2 class="sh">Text colors</h2>${Object.entries(K).map(([k,l])=>`<label class="fxrow">${l}<input type="color" data-set="tc.${k}" value="${S.site.tc[k]||DC[k]}"></label>`).join('')}<label class="fxrow">All page text<input type="color" id="allc" value="#1da1f2"></label><div class="flex gap-2"><button type="button" class="btn g" id="allb">Apply to all pages</button><button type="button" class="btn g" id="tcr">Reset</button></div></section>`);
+  $('#tcr').onclick=()=>{S.site.tc={};render(false);toast('Reset. Tap Save all')};
+  $('#allb').onclick=()=>{if(!confirm('Recolor all page text?'))return;const c=$('#allc').value,s=S.site;
+    [s.home,...s.projects.flatMap(p=>[p.intro,...p.characters,...p.crew])].forEach(o=>o?.elements.forEach(e=>{if(e.type==='text'){e.color=c;e.grad=false}}));toast('Applied. Tap Save all')}};
+})();

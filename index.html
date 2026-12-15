@@ -259,6 +259,22 @@ html[data-theme=glass] main .bg-white:not(.mrw){background:rgba(255,255,255,var(
 #railSw{width:34px;height:34px;padding:0;justify-content:center;border-radius:50%;font-size:22px;line-height:1}
 #railSw::before{content:"<";margin-top:-3px}#railSw[aria-checked=false]::before{content:">"}
 @media(max-width:767px){#railSw{right:36px}#railSw::before{content:">"}#railSw[aria-checked=false]::before{content:"<"}}
+#crw{display:inline-block;position:relative;overflow:hidden;margin:12px 0;touch-action:none}#cri{display:block;max-width:100%;max-height:52vh}
+#crb{position:absolute;border:2px solid #fff;box-shadow:0 0 0 999px rgba(0,15,35,.6);cursor:move}
+#crb i{position:absolute;width:26px;height:26px;background:var(--b2);border:3px solid #fff;border-radius:6px}
+#crb [data-h=lt]{left:0;top:0}#crb [data-h=rt]{right:0;top:0}#crb [data-h=lb]{left:0;bottom:0}#crb [data-h=rb]{right:0;bottom:0}
+.fhead{flex-basis:100%;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:grab;touch-action:none;user-select:none;font-size:12px;font-weight:600;color:var(--b1)}.fhead button{width:34px;height:26px}
+#ftb[data-min]>:not(.fhead),#panel[data-min]>:not(.fhead){display:none!important}
+#ftb[data-min],#panel[data-min]{width:190px!important}
+#ftb[data-moved],#panel[data-moved]{left:var(--fx)!important;top:var(--fy)!important;right:auto!important;bottom:auto!important}
+#ftb[data-moved]:not([data-min]),#panel[data-moved]:not([data-min]){width:min(330px,calc(100vw - 12px))!important;max-height:min(46dvh,calc(100dvh - var(--fy) - 6px))!important;overflow-y:auto}
+@media(max-width:767px){#ftb[data-min],#panel[data-min]{left:auto;right:6px}#ftb[data-min]:not([data-moved]){bottom:80px}body:has(#ftb[data-min]) #edock{display:flex!important}}
+html[data-theme=glass] body::before{background:var(--gg)!important}
+.grow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.grow span{display:flex;align-items:center}.grow input{width:30px;height:28px}.grow button{min-width:22px;height:28px;font-size:16px}
+html[data-tc-menu] .nv:not(.on){color:var(--tc-menu)!important}
+html[data-tc-title] .gt{background:none!important;color:var(--tc-title)!important}
+html[data-tc-body][data-theme]{--ink:var(--tc-body)}
+body:has(#edock) #toast{bottom:auto;top:66px;width:max-content;max-width:90vw;font-size:13px}
 </style></head><body>
 <div id="splash"></div><div id="bgp"></div><aside id="aside"></aside><div id="sbk" data-act="sb"></div><button id="mini" data-act="sb" title="Show menu"></button>
 <div id="app"></div><div id="panel" class="hidden"></div><div id="ftb" style="display:none"></div><div id="modal"></div><div id="toast"></div>
