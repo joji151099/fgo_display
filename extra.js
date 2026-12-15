@@ -2,7 +2,7 @@
 (()=>{
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
 const box=document.createElement('div');box.id='setting';
-box.innerHTML=`<button type="button" id="setFab" aria-label="Settings (drag to move)">⚙</button><div id="setBody"><div class="setHead"><b>Settings</b><button type="button" id="setMin" aria-label="Minimize">—</button></div><div class="seg"><button type="button" data-skin="default">Default</button><button type="button" data-skin="glass">Glass</button></div><div id="setSlot"></div></div>`;
+box.innerHTML=`<button type="button" id="setFab" aria-label="Settings (drag to move)">⚙</button><div id="setBody"><div class="setHead"><b>Settings</b><button type="button" id="setMin" aria-label="Minimize">—</button></div><div class="seg"><button type="button" data-skin="default">Default</button><button type="button" data-skin="glass">Glass</button></div><label class="blurRow">Content blur<input id="gbl" type="range" min="0" max="30"></label><div id="setSlot"></div></div>`;
 document.body.append(box);
 const q=s=>box.querySelector(s);
 const skin=v=>{document.documentElement.dataset.theme=v;store('fgo-skin',v);box.querySelectorAll('[data-skin]').forEach(b=>b.classList.toggle('on',b.dataset.skin===v))};
@@ -18,6 +18,9 @@ box.addEventListener('pointerdown',ev=>{if(!ev.target.closest('#setFab,.setHead'
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(moved)store('fgo-setpos',JSON.stringify(pos))};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
 q('#setFab').onclick=()=>{if(!moved)open(true);moved=false};
+const blur=v=>{document.documentElement.style.setProperty('--gb',v+'px');document.documentElement.style.setProperty('--ga',(.06+v*.012).toFixed(3));store('fgo-blur',v)};
+const sv=store('fgo-blur');q('#gbl').value=sv??10;blur(+q('#gbl').value);
+q('#gbl').oninput=ev=>blur(+ev.target.value);
 q('#setMin').onclick=()=>open(false);
 box.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>skin(b.dataset.skin));
 addEventListener('resize',place);

@@ -250,9 +250,15 @@ html[data-theme=dark] #railSw{background:#0d1622;border-color:#27455f;color:#7cc
 body:has(#edock) #setting{display:none}
 .sheetbg{z-index:90}.fxsheet{display:flex;flex-direction:column;gap:12px}.fxrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 html[data-theme=glass] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 15% 20%,rgba(29,161,242,.28),transparent 45%),radial-gradient(circle at 85% 75%,rgba(255,130,190,.22),transparent 45%)}
-html[data-theme=glass] :is(aside,#mini,#setBody,#setFab,#edock,#ebar,#ftb,.sheet,#panel:not(.hidden),#railSw,.btn.g,main .bg-white,.mrw){background:rgba(255,255,255,.34)!important;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.7)!important}
-html[data-theme=glass] :is(.mcard,.stage:not(.mi):not(.ed)){background:rgba(255,255,255,.3)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;border:1px solid rgba(255,255,255,.8)!important;border-radius:26px!important;box-shadow:0 18px 50px -28px rgba(0,80,200,.4)!important}
+html[data-theme=glass] :is(aside,#mini,#setBody,#setFab,#edock,#ebar,#ftb,.sheet,#panel:not(.hidden),#railSw,.btn.g,.mrw){background:rgba(255,255,255,.34)!important;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.7)!important}
+html[data-theme=glass] :is(.mcard,.stage:not(.mi):not(.ed)){background:rgba(255,255,255,var(--ga,.18))!important;backdrop-filter:blur(var(--gb,10px))!important;-webkit-backdrop-filter:blur(var(--gb,10px))!important;border:1px solid rgba(255,255,255,.8)!important;border-radius:26px!important;box-shadow:0 18px 50px -28px rgba(0,80,200,.4)!important}
 @media(max-width:767px){html[data-theme=glass] .mcard{margin:64px 8px 90px;min-height:calc(100svh - 170px);padding-block:20px}html[data-theme=glass] main{padding-top:0}}
+.blurRow{display:none;font-size:12px;margin-top:8px;color:var(--b1)}.blurRow input{display:block;width:100%}
+html[data-theme=glass] .blurRow{display:block}
+html[data-theme=glass] main .bg-white:not(.mrw){background:rgba(255,255,255,var(--ga,.18))!important;backdrop-filter:blur(var(--gb,10px));-webkit-backdrop-filter:blur(var(--gb,10px))}
+#railSw{width:34px;height:34px;padding:0;justify-content:center;border-radius:50%;font-size:22px;line-height:1}
+#railSw::before{content:"<";margin-top:-3px}#railSw[aria-checked=false]::before{content:">"}
+@media(max-width:767px){#railSw{right:36px}#railSw::before{content:">"}#railSw[aria-checked=false]::before{content:"<"}}
 </style></head><body>
 <div id="splash"></div><div id="bgp"></div><aside id="aside"></aside><div id="sbk" data-act="sb"></div><button id="mini" data-act="sb" title="Show menu"></button>
 <div id="app"></div><div id="panel" class="hidden"></div><div id="ftb" style="display:none"></div><div id="modal"></div><div id="toast"></div>
