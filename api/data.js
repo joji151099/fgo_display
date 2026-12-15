@@ -12,7 +12,7 @@ export default async function h(req,res){
     }
     if(req.method==='PUT'){
       if(!verify(req))return res.status(401).json({error:'unauthorized'});
-      if(!has())return res.status(501).json({error:'Vercel Blob belum aktif'});
+      if(!has())return res.status(501).json({error:'Vercel Blob is not enabled'});
       await put(KEY,JSON.stringify(req.body),{access:'public',contentType:'application/json',addRandomSuffix:false,allowOverwrite:true,cacheControlMaxAge:60});
       return res.json({ok:true});
     }

@@ -4,7 +4,7 @@ export const config={api:{bodyParser:false}};
 export default async function h(req,res){
   if(req.method!=='POST')return res.status(405).end();
   if(!verify(req))return res.status(401).json({error:'unauthorized'});
-  if(!process.env.BLOB_READ_WRITE_TOKEN)return res.status(501).json({error:'Vercel Blob belum aktif'});
+  if(!process.env.BLOB_READ_WRITE_TOKEN)return res.status(501).json({error:'Vercel Blob is not enabled'});
   try{
     const ch=[];for await(const c of req)ch.push(c);
     const name=String(req.query.name||'img.webp').replace(/[^\w.-]/g,'_');
