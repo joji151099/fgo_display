@@ -440,7 +440,7 @@ async function act(a,d){
   if(a==='delItem'){if(!confirm('Delete this item?'))return;const r=route(),l=S.items;l.splice(l.indexOf(S.item),1);location.hash=`#/p/${r.pid}/${r.sec||'characters'}`;save();return render(false)}
   if(a==='mv'){const l=S.items,i=l.indexOf(S.item),j=i+ +d.dir;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];render(false);return save()}
   if(a==='addItem'){let last=null;for(const x of pr[d.sec])if(!last||(x.t||0)>=(last.t||0))last=x;
-    const it={id:uid(),icon:'',t:Date.now(),elements:last?cloneEls(last.elements,pr):tpl(pr.title,'Name','Cosplayer')};if(last?.fxp)it.fxp={...last.fxp};if(last?.bg)it.bg=JSON.parse(JSON.stringify(last.bg));pr[d.sec].push(it);S.edit=true;save();location.hash=`#/p/${pr.id}/${d.sec}/${it.id}`;return}
+    const it={id:uid(),icon:'',t:Date.now(),elements:d.sec==='characters'?[]:last?cloneEls(last.elements,pr):tpl(pr.title,'Name','Cosplayer')};if(last?.fxp)it.fxp={...last.fxp};if(last?.bg)it.bg=JSON.parse(JSON.stringify(last.bg));pr[d.sec].push(it);S.edit=true;save();location.hash=`#/p/${pr.id}/${d.sec}/${it.id}`;return}
   if(a==='addPhotos'){for(const f of await pick(true)){const u=await upload(f);if(u)pr.gallery.push(u)}render(false);return save()}
   if(a==='delPhoto'){pr.gallery.splice(+d.i,1);render(false);return save()}
   if(a==='upLogo'||a==='upSplash'){const[f]=await pick();if(!f)return;const u=await upload(f,800);if(u){a==='upLogo'?S.site.logo=u:S.site.splash.logo=u;render(false);save()}return}
@@ -491,8 +491,8 @@ let tm;
 addEventListener('hashchange',()=>{
   const k=rk(),same=k===prev&&route().page==='p';
   if(k!==prev)S.edit=false;prev=k;S.sel=null;S.bgT=null;clearTimeout(tm);
-  if(same){scrollTo({top:0,behavior:'smooth'});$('main')?.classList.add('leaving');tm=setTimeout(()=>render(false),170)}
-  else{scrollTo({top:0,behavior:'instant'});render()}
+  if(same){if(S.viaScroll){S.viaScroll=0;scrollTo({top:0,behavior:'instant'});render()}else{scrollTo({top:0,behavior:'smooth'});render(false)}}
+  else{S.viaScroll=0;scrollTo({top:0,behavior:'instant'});render()}
 });
 const vhStable=()=>{if(vhStable.w!==innerWidth){vhStable.w=innerWidth;vhStable.v=innerHeight}return vhStable.v};
 function fitMobile(){document.querySelectorAll('.mst').forEach(m=>{
@@ -527,22 +527,20 @@ addEventListener('hashchange',closeModal);
 {let sx=null;document.addEventListener('touchstart',ev=>{sx=$('#lb')&&ev.touches.length===1?ev.touches[0].clientX:null},{passive:true});
  document.addEventListener('touchend',ev=>{if(sx==null)return;const dx=ev.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)lbStep(dx<0?1:-1)},{passive:true})}
 
-/* ---- reaching the end of a project page continues to the next menu of the same project ---- */
+/* ---- scrolling past the end: next character, then next menu of the same project ---- */
 {
-  let endAt=0;
+  let last=0,busy=0;
   const atEnd=()=>scrollY+innerHeight>=document.documentElement.scrollHeight-4;
   const nextHash=()=>{const r=route();if(r.page!=='p'||S.edit||S.bgT||!S.site)return null;
     const m=$('#modal');if(m&&m.innerHTML.trim())return null;
-    const p=S.site.projects.find(x=>x.id===r.pid);if(!p)return null;
-    const L=visSecs(p),i=L.findIndex(s=>s.k===(r.sec||'intro'));return i>=0&&L[i+1]?`#/p/${p.id}/${L[i+1].k}`:null};
-  /* the first push at the bottom only arms it, so momentum scrolling never skips a page by accident */
-  const push=ev=>{if(ev&&ev.target&&ev.target.closest&&ev.target.closest('#panel,#ftb,#setting,.sheet,#modal,input,textarea,select'))return;
-    if(!atEnd()){endAt=0;return}const t=Date.now();if(!endAt){endAt=t;return}if(t-endAt<500)return;
-    const h=nextHash();if(h){endAt=0;location.hash=h}};
-  addEventListener('scroll',()=>{if(!atEnd())endAt=0;else if(!endAt)endAt=Date.now()},{passive:true});
-  addEventListener('hashchange',()=>{endAt=0});
-  addEventListener('wheel',ev=>{if(ev.deltaY>0)push(ev)},{passive:true});
-  addEventListener('keydown',ev=>{if(/^(ArrowDown|PageDown|End| )$/.test(ev.key)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))push()});
-  let ty=null;addEventListener('touchstart',ev=>{ty=ev.touches.length===1?ev.touches[0].clientY:null},{passive:true});
-  addEventListener('touchmove',ev=>{if(ty==null)return;if(ty-ev.touches[0].clientY>40){ty=null;push(ev)}},{passive:true});
+    const p=S.site.projects.find(x=>x.id===r.pid);if(!p)return null;const sec=r.sec||'intro';
+    if(sec==='characters'){const L=p.characters||[],i=Math.max(0,L.findIndex(x=>x.id===r.iid));if(L[i+1])return`#/p/${p.id}/characters/${L[i+1].id}`}
+    const L=visSecs(p),i=L.findIndex(s=>s.k===sec);return i>=0&&L[i+1]?`#/p/${p.id}/${L[i+1].k}`:null};
+  const go=()=>{if(busy||!atEnd())return;const h=nextHash();if(!h||h===location.hash)return;busy=1;S.viaScroll=1;location.hash=h;setTimeout(()=>busy=0,450)};
+  const skip=ev=>ev&&ev.target&&ev.target.closest&&ev.target.closest('#panel,#ftb,#setting,.sheet,#modal,input,textarea,select');
+  /* only a fresh gesture counts, so momentum from reaching the bottom never skips ahead */
+  addEventListener('wheel',ev=>{const t=Date.now(),fresh=t-last>150;last=t;if(ev.deltaY>0&&fresh&&!skip(ev))go()},{passive:true});
+  addEventListener('keydown',ev=>{if(!ev.repeat&&/^(ArrowDown|PageDown|End| )$/.test(ev.key)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))go()});
+  let ty=null;addEventListener('touchstart',ev=>{ty=ev.touches.length===1&&atEnd()&&!skip(ev)?ev.touches[0].clientY:null},{passive:true});
+  addEventListener('touchmove',ev=>{if(ty!=null&&ty-ev.touches[0].clientY>40){ty=null;go()}},{passive:true});
 }

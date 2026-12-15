@@ -116,4 +116,4 @@ window.afterRender=()=>{prev();const m=document.querySelector('main');if(!m)retu
   const L=[...m.querySelectorAll('img')].filter(i=>!i.complete);if(!L.length)return;
   m.classList.add('wait');
   const done=()=>{m.classList.remove('wait');fitStage();fitMobile()};
-  Promise.race([Promise.all(L.map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}))),new Promise(r=>setTimeout(r,1200))]).then(done)}})();
+  Promise.race([Promise.all(L.map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}))),new Promise(r=>setTimeout(r,300))]).then(done)}})();
