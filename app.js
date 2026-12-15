@@ -122,12 +122,19 @@ function bgCSS(b){if(b.mode==='photo')return`background-color:${b.c1}`;
 const pageH=()=>{const r=route();return r.page==='home'?S.site.home:(r.page==='p'&&S.item?S.item:null)};
 const bgHold=()=>S.bgT==='page'&&pageH()?pageH():S.site;
 const bgEff=()=>({...BG0,...(bgHold().bg||S.site.bg||{})});
+const BGPM={center:[50,50],top:[50,0],bottom:[50,100],left:[0,50],right:[100,50]},bgDim={};
+const bgPos=b=>{const [px,py]=BGPM[b.pos||'center']||[50,50];return[b.bx??px,b.by??py]};
+function bgSize(L,b){const src=String(b.img),d=bgDim[src],s=(b.bs??100)/100,fit=b.fit||'cover';
+  if(!d){const i=new Image();i.onload=()=>{bgDim[src]=[i.naturalWidth||1,i.naturalHeight||1];applyBg()};i.src=src;return fit}
+  const W=L.clientWidth||innerWidth,H=L.clientHeight||innerHeight,k=(fit==='contain'?Math.min:Math.max)(W/d[0],H/d[1]);
+  return`${(d[0]*k*s).toFixed(1)}px ${(d[1]*k*s).toFixed(1)}px`}
 function applyBg(){const h=pageH(),b={...BG0,...((h&&h.bg)||S.site.bg||{})},L=$('#bgp');
   document.body.style.cssText=bgCSS(b);
   if(L){const ph=b.mode==='photo'&&b.img;L.style.display=ph?'block':'none';
-    if(ph){const ov=rgba(b.ov||'#ffffff',b.oa??0);L.style.backgroundImage=`linear-gradient(${ov},${ov}),url("${String(b.img).replace(/"/g,'%22')}")`;L.style.backgroundSize='cover,'+(b.fit||'cover');L.style.backgroundPosition='center,'+(b.pos||'center')}}}
+    if(ph){const ov=rgba(b.ov||'#ffffff',b.oa??0),[x,y]=bgPos(b);L.style.backgroundImage=`linear-gradient(${ov},${ov}),url("${String(b.img).replace(/"/g,'%22')}")`;L.style.backgroundSize='cover,'+bgSize(L,b);L.style.backgroundPosition=`center,${x}% ${y}%`}}}
+let _bw=innerWidth;addEventListener('resize',()=>{if(innerWidth===_bw)return;_bw=innerWidth;if(S.site)applyBg()});
 function bgPanel(p){
-  const b=bgEff(),site=S.bgT==='site'||!pageH();
+  const b=bgEff(),site=S.bgT==='site'||!pageH();[b.bx,b.by]=bgPos(b);b.bs??=100;
   p.className='fixed right-3 bottom-3 z-50 w-[min(20rem,calc(100vw-1.5rem))] max-h-[75vh] overflow-auto bg-white rounded-2xl border border-sky-100 p-4 text-sm space-y-2 shadow-2xl fi';
   const c=(k,l)=>`<label class="flex items-center gap-2">${l}<input data-bg="${k}" type="color" value="${b[k]}"></label>`;
   const r=(k,l,a,z,st)=>`<label class="block">${l}<input data-bg="${k}" type="range" min="${a}" max="${z}" step="${st}" value="${b[k]}" class="w-full"></label>`;
@@ -135,7 +142,7 @@ function bgPanel(p){
   const h=t=>`<div class="pt-3 mt-1 border-t border-sky-50 text-[11px] font-semibold uppercase tracking-wider text-sky-600">${t}</div>`;
   const COLORS=`${c('c1',b.mode==='solid'?'Color':'Color 1')}
 ${b.mode==='solid'?'':c('c2','Color 2')+`<label class="flex items-center gap-1"><input type="checkbox" data-bg="g3" ${b.g3?'checked':''}> Third color</label>`+(b.g3?c('c3','Color 3'):'')+sel('gt',[['linear','Linear'],['radial','Radial']])+(b.gt==='radial'?'':r('ang','Gradient angle',0,360,1))}
-${h('Pattern')}${sel('pat',PATS)}${b.pat==='none'?'':c('pc','Pattern color')+r('pa','Pattern strength',0.02,1,.02)+r('ps','Pattern size',8,120,1)}`,PHOTO=`<button class="btn g" data-act="bgimg">${b.img?'Change photo':'Upload photo'}</button>${b.img?' <button class="btn g" data-act="bgimgx">Remove photo</button>':''}${sel('fit',[['cover','Fill screen'],['contain','Fit whole']])}${sel('pos',[['center','Center'],['top','Top'],['bottom','Bottom'],['left','Left'],['right','Right']])}${c('ov','Overlay color')}${r('oa','Overlay strength',0,.9,.02)}${c('c1','Base color')}<p class="text-xs text-slate-500">The photo stays fixed. Raise the overlay for readability.</p>`;
+${h('Pattern')}${sel('pat',PATS)}${b.pat==='none'?'':c('pc','Pattern color')+r('pa','Pattern strength',0.02,1,.02)+r('ps','Pattern size',8,120,1)}`,PHOTO=`<button class="btn g" data-act="bgimg">${b.img?'Change photo':'Upload photo'}</button>${b.img?' <button class="btn g" data-act="bgimgx">Remove photo</button>':''}${sel('fit',[['cover','Fill screen'],['contain','Fit whole']])}${r('bs','Scale (%)',20,300,1)}${r('bx','Position X (%)',0,100,1)}${r('by','Position Y (%)',0,100,1)}<div class="flex flex-wrap gap-1">${[['center','Center'],['top','Top'],['bottom','Bottom'],['left','Left'],['right','Right']].map(([v,t])=>`<button class="btn g" style="padding:4px 10px" data-act="bgpos" data-v="${v}">${t}</button>`).join('')}<button class="btn g" style="padding:4px 10px" data-act="bgpos" data-v="reset">Reset</button></div>${c('ov','Overlay color')}${r('oa','Overlay strength',0,.9,.02)}${c('c1','Base color')}<p class="text-xs text-slate-500">The photo stays fixed. Raise the overlay for readability.</p>`;
   p.innerHTML=`<div class="flex justify-between items-center"><b>🎨 Background ${site?'(site)':'(page)'}</b><button class="btn g" style="padding:2px 10px" data-act="bgclose">✕</button></div>
 ${h('Preset')}<div class="flex flex-wrap gap-2">${BGP.map((q,i)=>`<button data-act="bgpre" data-i="${i}" title="${q[0]}" class="w-8 h-8 rounded-full border border-slate-200 shadow" style="background:linear-gradient(135deg,${q[1].c1||BG0.c1},${q[1].c3||q[1].c1||BG0.c3})"></button>`).join('')}</div>
 ${h('Color')}${sel('mode',[['gradient','Gradient'],['solid','Solid color'],['photo','Photo']])}${b.mode==='photo'?PHOTO:COLORS}
@@ -172,6 +179,9 @@ function stage(els,home){
   const ft=e=>`<div class="fi ft" style="${fx(e)}opacity:${e.opacity??1}">${tHTML(e,`clamp(${e.size<1.3?11:14}px,${(e.size*2.3).toFixed(1)}vw,44px)`,(e.align==='justify'||(plain(e.text).length>90&&e.align!=='right'))?'text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;':e.align==='left'?'text-align:center;':'',true)}</div>`;
   const isT=e=>e.type==='text'&&(e.role==='title'||e.size>=5),isLine=e=>e.type==='shape'&&(e.ln||e.h<2);
   const seq=[...els].sort((a,b)=>isT(b)-isT(a)||a.y-b.y||a.x-b.x);let out='',g=[];
+  /* halaman servant & crew: card Instagram ditaruh tepat di bawah nama (teks non-judul terbesar) */
+  if(!home&&S.items){const igs=seq.filter(e=>e.type==='ig'),tx=seq.filter(e=>e.type==='text'&&!isT(e));
+    if(igs.length&&tx.length){const nm=tx.reduce((m,e)=>e.size>m.size?e:m),rest=seq.filter(e=>e.type!=='ig');rest.splice(rest.indexOf(nm)+1,0,...igs);seq.splice(0,seq.length,...rest)}}
   const flush=()=>{if(!g.length)return;const my=Math.min(...g.map(e=>e.y));out+=`<div class="mst"><div class="stage mi" style="left:0;top:0;width:100%">${g.map((e,i)=>elHTML({...e,y:e.y-my},i)).join('')}</div></div>`;g=[]};
   seq.forEach(e=>{if(e.type==='image'||(e.type==='shape'&&!isLine(e)))return g.push(e);flush();
     if(e.type==='text')out+=ft(e);else if(e.type==='video')out+=vhtml(e);else if(e.type==='ig')out+=`<div class="fi ft" style="text-align:center;opacity:${e.opacity??1}">${igInner(e,'clamp(13px,4vw,18px)')}</div>`;
@@ -407,6 +417,7 @@ async function act(a,d){
   if(a==='bg'){S.bgT=d.t==='site'||!pageH()?'site':'page';S.sel=null;if(S.edit)refresh();else panel();return}
   if(a==='bgclose'){S.bgT=null;return panel()}
   if(a==='bgpre'){bgHold().bg={...BG0,...BGP[+d.i][1]};applyBg();return panel()}
+  if(a==='bgpos'){const h=bgHold();h.bg??={...bgEff()};const [x,y]=d.v==='reset'?[50,50]:BGPM[d.v];Object.assign(h.bg,{bx:x,by:y,pos:'center'});if(d.v==='reset')h.bg.bs=100;applyBg();return panel()}
   if(a==='bgreset'){delete bgHold().bg;applyBg();return panel()}
   if(a==='bgall'){S.site.bg={...bgEff()};delete S.site.home.bg;S.site.projects.forEach(p=>{['characters','crew'].forEach(k=>p[k].forEach(i=>delete i.bg));delete p.intro?.bg});S.bgT='site';applyBg();toast('Applied to all pages');return panel()}
   if(a==='alv'&&e){const nd=document.querySelector(`[data-id="${e.id}"]`),st=nd?.closest('.stage');if(!st)return;const W=st.getBoundingClientRect().width,h=nd.offsetHeight/W*100;
