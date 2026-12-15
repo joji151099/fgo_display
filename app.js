@@ -491,7 +491,7 @@ let tm;
 addEventListener('hashchange',()=>{
   const k=rk(),same=k===prev&&route().page==='p';
   if(k!==prev)S.edit=false;prev=k;S.sel=null;S.bgT=null;clearTimeout(tm);
-  if(same){if(S.viaScroll){S.viaScroll=0;scrollTo({top:0,behavior:'instant'});render()}else{scrollTo({top:0,behavior:'smooth'});render(false)}}
+  if(same){if(S.viaScroll){S.viaScroll=0;scrollTo({top:0,behavior:'instant'});render()}else{scrollTo({top:0,behavior:'smooth'});$('main')?.classList.add('leaving');tm=setTimeout(()=>render(false),170)}}
   else{S.viaScroll=0;scrollTo({top:0,behavior:'instant'});render()}
 });
 const vhStable=()=>{if(vhStable.w!==innerWidth){vhStable.w=innerWidth;vhStable.v=innerHeight}return vhStable.v};

@@ -1,5 +1,5 @@
 diff --git a/app.js b/app.js
-index a9c3afd..3409432 100644
+index a9c3afd..620f4d0 100644
 --- a/app.js
 +++ b/app.js
 @@ -84,15 +84,20 @@ const tcss=(e,fs)=>`font-family:${e.font},sans-serif;font-size:${fs};text-align:
@@ -186,7 +186,7 @@ index a9c3afd..3409432 100644
    if(k!==prev)S.edit=false;prev=k;S.sel=null;S.bgT=null;clearTimeout(tm);
 -  if(same){$('main')?.classList.add('leaving');tm=setTimeout(()=>render(false),170)}
 -  else{render();scrollTo(0,0)}
-+  if(same){if(S.viaScroll){S.viaScroll=0;scrollTo({top:0,behavior:'instant'});render()}else{scrollTo({top:0,behavior:'smooth'});render(false)}}
++  if(same){if(S.viaScroll){S.viaScroll=0;scrollTo({top:0,behavior:'instant'});render()}else{scrollTo({top:0,behavior:'smooth'});$('main')?.classList.add('leaving');tm=setTimeout(()=>render(false),170)}}
 +  else{S.viaScroll=0;scrollTo({top:0,behavior:'instant'});render()}
  });
  const vhStable=()=>{if(vhStable.w!==innerWidth){vhStable.w=innerWidth;vhStable.v=innerHeight}return vhStable.v};
@@ -235,7 +235,7 @@ index a9c3afd..3409432 100644
 +  addEventListener('touchmove',ev=>{if(ty!=null&&ty-ev.touches[0].clientY>40){ty=null;go()}},{passive:true});
 +}
 diff --git a/extra.js b/extra.js
-index 75d8fe7..301de82 100644
+index 75d8fe7..5726acf 100644
 --- a/extra.js
 +++ b/extra.js
 @@ -5,8 +5,10 @@ const box=document.createElement('div');box.id='setting';
@@ -302,9 +302,9 @@ index 75d8fe7..301de82 100644
 +  const L=[...m.querySelectorAll('img')].filter(i=>!i.complete);if(!L.length)return;
 +  m.classList.add('wait');
 +  const done=()=>{m.classList.remove('wait');fitStage();fitMobile()};
-+  Promise.race([Promise.all(L.map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}))),new Promise(r=>setTimeout(r,300))]).then(done)}})();
++  Promise.race([Promise.all(L.map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}))),new Promise(r=>setTimeout(r,1200))]).then(done)}})();
 diff --git a/index.html b/index.html
-index e1fecc8..cd8f91b 100644
+index e1fecc8..e2eb10c 100644
 --- a/index.html
 +++ b/index.html
 @@ -1,5 +1,5 @@
@@ -329,7 +329,7 @@ index e1fecc8..cd8f91b 100644
 -.fi{animation:fi .7s cubic-bezier(.2,.8,.2,1) backwards}@keyframes fi{from{opacity:0;translate:0 14px}}
 +.sbar:after{content:"";position:absolute;inset:0;background:var(--g);transform-origin:left;animation:ld .6s ease-in-out forwards}@keyframes ld{from{transform:scaleX(0)}}
 +.pg{animation:none}
-+@keyframes su{from{translate:0 56px;opacity:.5}}.su{animation:su .4s cubic-bezier(.2,.8,.2,1)}.su .fi{animation-delay:0s!important}.suing{overflow:clip}
++@keyframes su{from{translate:0 56px;opacity:.5}}.su{animation:su .4s cubic-bezier(.2,.8,.2,1)}.suing{overflow:clip}
 +.fi{animation:fi .3s cubic-bezier(.2,.8,.2,1) backwards}@keyframes fi{from{opacity:0;translate:0 8px}}
 +main.wait .fi{animation-play-state:paused}
  aside{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-right:1px solid #e3effb;box-shadow:8px 0 32px -12px rgba(0,80,200,.18);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
