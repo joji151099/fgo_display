@@ -88,13 +88,17 @@ const igUser=u=>{u=String(u||'').trim();const m=u.match(/instagram\.com\/(?!p\/|
 const IGSVG='<svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>';
 const igInner=(e,fs)=>{const st=`display:inline-flex;align-items:center;gap:.5em;max-width:100%;padding:.4em .95em;border-radius:999px;background:rgba(255,255,255,.88);border:1px solid #bfe0fb;color:${e.color||'#0050c8'};font-family:Inter,Poppins,Arial,sans-serif;font-weight:500;font-size:${fs};line-height:1.2;text-decoration:none;white-space:nowrap`,c=`${IGSVG}<span style="overflow:hidden;text-overflow:ellipsis">${esc(e.user)}</span>`;
   return S.edit?`<span style="${st}">${c}</span>`:`<a href="${esc(e.url||'https://instagram.com/'+e.user)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram: ${esc(e.user)}" style="${st}">${c}</a>`};
+/* gradient overlay pada gambar: warna / transparan per titik, tipe, dan sudut */
+const IGK=e=>({gt:e.igt||'linear',ang:e.iang??90,color:e.ic1||'#ffffff',color2:e.ic2||'#1da1f2',color3:e.ic3||'#ffffff',n1:e.in1,n2:e.in2,n3:e.in3,a1:e.ia1,a2:e.ia2,a3:e.ia3,g3:e.ig3});
+const imgOv=(e,rad)=>{if(!e.ig)return'';const u=esc(e.src),m=e.igr?'':`-webkit-mask:url(&quot;${u}&quot;) center/100% 100% no-repeat;mask:url(&quot;${u}&quot;) center/100% 100% no-repeat;`;
+  return`<div style="position:absolute;inset:0;pointer-events:none;border-radius:${rad}cqw;background:${G(IGK(e))};${m}"></div>`};
 function elHTML(e,i=-1){
   const sel=S.edit&&S.ms.includes(e.id),one=sel&&S.ms.length===1;let inner;
   if(e.type==='text')inner=tHTML(e,e.size+'cqw');
   else if(e.type==='video')inner=vidInner(e);
   else if(e.type==='ig')inner=`<div style="text-align:${e.align||'left'}">${igInner(e,(e.size||2.4)+'cqw')}</div>`;
-  else if(e.type==='image'&&e.cr){const c=e.cr,w=1-c.l-c.r,v=1-c.t-c.b,n=e.nr||1;inner=`<div style="overflow:hidden;aspect-ratio:${n*w/v};border-radius:${e.r||0}cqw;${fadeCSS(e)}"><img src="${esc(e.src)}" decoding="async" draggable="false" class="block select-none pointer-events-none" style="width:${100/w}%;max-width:none;margin-left:${-c.l/w*100}%;margin-top:${-c.t/(w*n)*100}%"></div>`}
-  else if(e.type==='image')inner=`<img src="${esc(e.src)}" decoding="async" draggable="false" class="block w-full select-none pointer-events-none" style="border-radius:${e.r||0}cqw;${fadeCSS(e)}">`;
+  else if(e.type==='image'&&e.cr){const c=e.cr,w=1-c.l-c.r,v=1-c.t-c.b,n=e.nr||1,ov=imgOv(e,0),pos=`width:${100/w}%;max-width:none;margin-left:${-c.l/w*100}%;margin-top:${-c.t/(w*n)*100}%`,im=`<img src="${esc(e.src)}" decoding="async" draggable="false" class="block select-none pointer-events-none" style="${ov?'width:100%':pos}">`;inner=`<div style="overflow:hidden;aspect-ratio:${n*w/v};border-radius:${e.r||0}cqw;${fadeCSS(e)}">${ov?`<div style="position:relative;${pos}">${im}${ov}</div>`:im}</div>`}
+  else if(e.type==='image'){const ov=imgOv(e,e.r||0),img=`<img src="${esc(e.src)}" decoding="async" draggable="false" class="block w-full select-none pointer-events-none" style="border-radius:${e.r||0}cqw;${ov?'':fadeCSS(e)}">`;inner=ov?`<div style="position:relative;${fadeCSS(e)}">${img}${ov}</div>`:img}
   else if(e.ln&&LINES[e.ln])inner=`<div style='aspect-ratio:400/24;background:${e.grad?G(e):e.color};${mask(e.ln).replace(/'/g,'&#39;')}'></div>`;
   else inner=`<div style="height:${e.h}cqw;border-radius:${e.r||0}cqw;background:${e.grad?G(e):e.color}"></div>`;
   return`<div class="el ${S.edit?'ed':''} ${sel?'sel':''} ${i>=0?'fi':''}" data-id="${e.id}" style="left:${e.x}%;top:${(e.y*1.25).toFixed(3)}cqw;width:${e.w}%;z-index:${e.z||1};opacity:${e.opacity??1};transform:rotate(${e.rotate||0}deg)${e.fx||e.fy?` scale(${e.fx?-1:1},${e.fy?-1:1})`:''};${e.type==='shape'&&!e.ln&&!e.fx&&!e.fy?'transform-origin:0 50%;':''}${fx(e)}${i>=0?`animation-delay:${i*90}ms`:''}">${inner}${one?'<i class="rh"></i>':''}</div>`;
@@ -257,6 +261,8 @@ function panel(){
   if(e.type==='ig')x+=h('Instagram')+'<button class="btn g" data-act="swapIg">Change link</button>'+r('size','Size',.8,8,.1,2.4)+c('color','Color','#0050c8');
   if(e.type==='shape')x+=h('Shape')+r('h','Height',.05,130,.05)+r('r','Corner radius',0,50,.5,0)+'<button class="btn g" data-act="fill">Fill page</button>';
   if(e.type==='image')x+=h('Image')+'<button class="btn g" data-act="swapImg">Replace image</button>'+r('r','Corner radius',0,50,.5,0)+h('Edge fade')+r('fT','Fade top (%)',0,50,1,0)+r('fB','Fade bottom (%)',0,50,1,0)+r('fL','Fade left (%)',0,50,1,0)+r('fR','Fade right (%)',0,50,1,0)+'<div class="flex gap-2"><button class="btn g" data-act="fadeimg">Fade all sides</button><button class="btn g" data-act="fadeimgx">No fade</button></div>';
+  if(e.type==='image'){x+=h('Gradient')+ck('ig','Enable gradient');
+    if(e.ig)x+=cn('ic1','Color 1','in1','#ffffff')+cn('ic2','Color 2','in2','#1da1f2')+ck('ig3','Add third color')+(e.ig3?cn('ic3','Color 3','in3','#ffffff'):'')+sel('igt',[['linear','Linear'],['radial','Radial']])+(e.igt==='radial'?'':r('iang','Gradient rotation (°)',0,360,1,90)+'<div class="flex flex-wrap gap-1">'+[0,45,90,135,180,225,270,315].map(v=>`<button class="btn g" style="padding:4px 10px" data-act="iang" data-v="${v}">${v}°</button>`).join('')+'</div>')+r('ia1','Opacity, color 1',0,1,.05,1)+r('ia2','Opacity, color 2',0,1,.05,1)+(e.ig3?r('ia3','Opacity, color 3',0,1,.05,1):'')+ck('igr','Cover whole box (ignore image shape)')+'<div class="flex gap-2"><button class="btn g" data-act="igfade">White fade</button><button class="btn g" data-act="igx">Remove</button></div>'}
   if(e.type==='video')x+=h('YouTube video')+'<button class="btn g" data-act="swapVid">Change link</button>'+sel('ar',[['16/9','16:9'],['9/16','9:16 Shorts'],['4/3','4:3'],['1/1','1:1']])+r('r','Corner radius',0,10,.5,0)+ck('loop','Loop')+ck('ap','Autoplay (muted)');
   if(e.type!=='image'&&e.type!=='video'&&e.type!=='ig'){x+=h('Color')+(e.grad?cn('color','Color 1','n1'):c('color','Color'))+ck('grad','Use gradient');
     if(e.grad)x+=cn('color2','Color 2','n2','#1da1f2')+ck('g3','Add third color')+(e.g3?cn('color3','Color 3','n3'):'')+sel('gt',[['linear','Linear'],['radial','Radial']])+(e.gt==='radial'?'':r('ang','Gradient angle',0,360,1,90))+r('a1','Opacity, color 1',0,1,.05,1)+r('a2','Opacity, color 2',0,1,.05,1)+(e.g3?r('a3','Opacity, color 3',0,1,.05,1):'')+'<button class="btn g" data-act="fade">White fade</button>'+`<div class="flex gap-2 pt-1">${PRE.map((q,i)=>`<button data-act="preset" data-i="${i}" title="Preset ${i+1}" class="w-7 h-7 rounded-full border border-white shadow" style="background:linear-gradient(135deg,${q[0]},${q[1]})"></button>`).join('')}</div>`}
@@ -275,7 +281,7 @@ function applyK(t,fromTb){const k=t.dataset.k,e=selEl();if(!k||!e)return;
   if(k==='size')e.size=Math.min(12,Math.max(.5,+e.size||2));
   if(k==='w'||k==='x'){e.w=Math.min(e.w,100);e.x=Math.max(0,Math.min(e.x,100-e.w));if(k==='x')t.value=e.x;else{const xi=$('#panel [data-k=x]');if(xi)xi.value=e.x}}
   const n=document.querySelector(`[data-id="${e.id}"]`);if(n)n.outerHTML=elHTML(e);if(k==='va'&&!e.th){e.th=20;const n2=document.querySelector(`[data-id="${e.id}"]`);if(n2)n2.outerHTML=elHTML(e)}
-  if(!fromTb&&(t.type==='checkbox'||k==='tfx'||k==='va'))panel();fitStage();hSnap('in');posFtb()}
+  if(!fromTb&&(t.type==='checkbox'||k==='tfx'||k==='va'||k==='igt'))panel();fitStage();hSnap('in');posFtb()}
 /* ---------- toolbar mengambang (gaya Canva) ---------- */
 const TFX=[['','No effect'],['shine','Shine'],['pulse','Pulse glow'],['float','Float'],['sway','Sway'],['rainbow','Rainbow'],['flicker','Neon flicker'],['flow','Flowing gradient']];
 const ALI=al=>{const W=[14,9,14,9],p=al==='left'||al==='justify'?w=>2:al==='right'?w=>16-w:w=>(18-w)/2;return`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${W.map((w,i)=>{const ww=al==='justify'?14:w;return`<path d="M${p(ww)} ${3+i*4}h${ww}"/>`}).join('')}</svg>`};
@@ -405,6 +411,9 @@ async function act(a,d){
   if(a==='bgall'){S.site.bg={...bgEff()};delete S.site.home.bg;S.site.projects.forEach(p=>{['characters','crew'].forEach(k=>p[k].forEach(i=>delete i.bg));delete p.intro?.bg});S.bgT='site';applyBg();toast('Applied to all pages');return panel()}
   if(a==='alv'&&e){const nd=document.querySelector(`[data-id="${e.id}"]`),st=nd?.closest('.stage');if(!st)return;const W=st.getBoundingClientRect().width,h=nd.offsetHeight/W*100;
     e.y=Math.max(0,+(d.v==='t'?0:d.v==='b'?(125-h)/1.25:(125-h)/2.5).toFixed(2));return refresh()}
+  if(a==='iang'&&e){e.iang=+d.v;return refresh()}
+  if(a==='igfade'&&e){Object.assign(e,{ig:true,ic1:'#ffffff',ic2:'#ffffff',in1:false,in2:true,ia1:1,ia2:1,igt:'linear',iang:180,ig3:false});return refresh()}
+  if(a==='igx'&&e){e.ig=false;return refresh()}
   if(a==='fadeimg'&&e){Object.assign(e,{fT:20,fB:20,fL:20,fR:20});return refresh()}
   if(a==='fadeimgx'&&e){Object.assign(e,{fT:0,fB:0,fL:0,fR:0});return refresh()}
   if(a==='alg'&&e){e.x=d.v==='l'?0:d.v==='r'?100-e.w:+((100-e.w)/2).toFixed(2);return refresh()}
