@@ -1,5 +1,5 @@
 diff --git a/app.js b/app.js
-index 315c5bf..222c0e3 100644
+index 315c5bf..5a0a65c 100644
 --- a/app.js
 +++ b/app.js
 @@ -165,7 +165,7 @@ const isMob=()=>matchMedia('(max-width:767px)').matches;
@@ -11,15 +11,6 @@ index 315c5bf..222c0e3 100644
    const isT=e=>e.type==='text'&&(e.role==='title'||e.size>=5),isLine=e=>e.type==='shape'&&(e.ln||e.h<2);
    const seq=[...els].sort((a,b)=>isT(b)-isT(a)||a.y-b.y||a.x-b.x);let out='',g=[];
    const flush=()=>{if(!g.length)return;const my=Math.min(...g.map(e=>e.y));out+=`<div class="mst"><div class="stage mi" style="left:0;top:0;width:100%">${g.map((e,i)=>elHTML({...e,y:e.y-my},i)).join('')}</div></div>`;g=[]};
-@@ -377,7 +377,7 @@ addEventListener('keydown',ev=>{if(!(ev.ctrlKey||ev.metaKey)||!S.edit||/INPUT|TE
- async function act(a,d){
-   if(a==='crop'){const x=selEl();return x&&openCrop(x)}
-   if(a==='fxp')return openFx();
--  if(a==='rail'){const o=document.body.classList.toggle('railOff');$('#railSw')?.setAttribute('aria-checked',!o);try{localStorage.setItem('fgo-rail',o?'0':'1')}catch{}return}
-+  if(a==='rail'){const o=document.body.classList.toggle('railOff');requestAnimationFrame(()=>{fitMobile();fitStage()});$('#railSw')?.setAttribute('aria-checked',!o);try{localStorage.setItem('fgo-rail',o?'0':'1')}catch{}return}
-   const P=S.site.projects,pr=P.find(p=>p.id===d.pid),e=selEl(),L=selEls();
-   if(a==='undo')return hGo(-1);if(a==='redo')return hGo(1);
-   if(a==='adv'){S.adv=!S.adv;return panel()}
 @@ -497,9 +497,11 @@ addEventListener('hashchange',()=>{
  const vhStable=()=>{if(vhStable.w!==innerWidth){vhStable.w=innerWidth;vhStable.v=innerHeight}return vhStable.v};
  function fitMobile(){document.querySelectorAll('.mst').forEach(m=>{

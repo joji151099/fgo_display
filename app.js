@@ -377,7 +377,7 @@ addEventListener('keydown',ev=>{if(!(ev.ctrlKey||ev.metaKey)||!S.edit||/INPUT|TE
 async function act(a,d){
   if(a==='crop'){const x=selEl();return x&&openCrop(x)}
   if(a==='fxp')return openFx();
-  if(a==='rail'){const o=document.body.classList.toggle('railOff');requestAnimationFrame(()=>{fitMobile();fitStage()});$('#railSw')?.setAttribute('aria-checked',!o);try{localStorage.setItem('fgo-rail',o?'0':'1')}catch{}return}
+  if(a==='rail'){const o=document.body.classList.toggle('railOff');$('#railSw')?.setAttribute('aria-checked',!o);try{localStorage.setItem('fgo-rail',o?'0':'1')}catch{}return}
   const P=S.site.projects,pr=P.find(p=>p.id===d.pid),e=selEl(),L=selEls();
   if(a==='undo')return hGo(-1);if(a==='redo')return hGo(1);
   if(a==='adv'){S.adv=!S.adv;return panel()}
